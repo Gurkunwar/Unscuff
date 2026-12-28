@@ -23,8 +23,8 @@
 	"category": "files",
 	"users": ["small-business", "accountant"],
 	"inputs": [
-		{ "name": "left", "accept": ["csv", "xlsx"] },
-		{ "name": "right", "accept": ["csv", "xlsx"] }
+		{ "name": "left", "accept": ["csv", "xlsx", "xls"] },
+		{ "name": "right", "accept": ["csv", "xlsx", "xls"] }
 	],
 	"params": {
 		"key": { "type": "column", "from": "left" },

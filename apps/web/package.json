@@ -12,6 +12,7 @@
 	"dependencies": {
 		"@astrojs/react": "^7.1.11",
 		"@fontsource-variable/figtree": "^5.3.1",
+		"@unscuff/engine": "workspace:*",
 		"astro": "^7.5.3",
 		"react": "^19.3.1",
 		"react-dom": "^19.3.1"

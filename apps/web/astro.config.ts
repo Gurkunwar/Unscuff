@@ -5,5 +5,12 @@ import { defineConfig } from "astro/config";
 export default defineConfig({
 	prefetch: { prefetchAll: true },
 	integrations: [react()],
-	vite: { plugins: [tailwindcss()] },
+	vite: {
+		plugins: [tailwindcss()],
+		// The engine's worker loads the Excel library only when it needs it.
+		worker: { format: "es" },
+		optimizeDeps: {
+			include: ["@unscuff/engine > papaparse", "@unscuff/engine > xlsx"],
+		},
+	},
 });

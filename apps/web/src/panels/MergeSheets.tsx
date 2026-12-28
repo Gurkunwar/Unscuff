@@ -1,29 +1,53 @@
 import {
+	createEngine,
+	type Engine,
+	EngineError,
+	type FileInfo,
+	type How,
+	type JoinInfo,
+	type Pair,
+} from "@unscuff/engine";
+import {
 	type ReactNode,
 	type Ref,
+	useEffect,
 	useLayoutEffect,
 	useRef,
 	useState,
 } from "react";
 import { flushSync } from "react-dom";
 import { Button } from "@/components/ui/button";
-import {
-	customers,
-	detect,
-	type How,
-	merge,
-	norm,
-	orders,
-	type Pair,
-	type Sheet,
-} from "./merge-sheets.data";
+import { sampleFiles } from "./merge-sheets.sample";
 
 type Side = "left" | "right";
-const sheets: Record<Side, Sheet> = { left: orders, right: customers };
-const best = detect(orders, customers);
-const isAmount = (col: string) => col.includes("₹");
-const count = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
+type Opened = FileInfo & { source: File; sample: boolean };
+type Files = Partial<Record<Side, Opened>>;
+/** The chosen heading in each file; null until there is one. */
+type Choice = Record<Side, number | null>;
+interface Want {
+	files: Files;
+	best: Pair | null;
+	pair: Choice;
+	how: How;
+}
+
+const nobody: Choice = { left: null, right: null };
+const start: Want = { files: {}, best: null, pair: nobody, how: "left" };
+const count = (n: number, word: string) =>
+	`${n.toLocaleString()} ${word}${n === 1 ? "" : "s"}`;
 const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+const explain = (error: unknown) =>
+	error instanceof EngineError
+		? error.message
+		: "Something went wrong. Reload the page and try again.";
+/** Numbers line up on the right, as they do in Excel. */
+const isNumeric = (rows: (string | null)[][], col: number) => {
+	const values = rows.map((row) => row[col]).filter(Boolean);
+	return (
+		values.length > 0 &&
+		values.every((value) => /^-?\D?\s?\d[\d,]*(\.\d+)?$/.test(value ?? ""))
+	);
+};
 
 /** Changes the page and lets the browser morph the old boxes into the new ones. */
 async function morph(update: () => void) {
@@ -34,73 +58,156 @@ async function morph(update: () => void) {
 }
 
 export default function MergeSheets() {
-	const [open, setOpen] = useState({ left: false, right: false });
+	const [view, setView] = useState({
+		...start,
+		result: null as JoinInfo | null,
+		problem: "",
+	});
+	const [how, setHow] = useState(start.how);
 	const [note, setNote] = useState({ left: "", right: "" });
-	const [pair, setPair] = useState(best);
-	const [how, setHow] = useState<How>("left");
-	const [hot, setHot] = useState<string | null>(null);
+	const [busy, setBusy] = useState({ left: false, right: false });
+	const [hot, setHot] = useState("");
 	const stage = useRef<HTMLDivElement>(null);
 	const status = useRef<HTMLDivElement>(null);
+	const engine = useRef<Engine>(null);
+	/** What the person asked for last. The view follows when the engine is done. */
+	const want = useRef(start);
+	const shown = useRef<JoinInfo>(null);
 
-	const both = open.left && open.right;
-	const keys = (side: Side) =>
-		pair ? sheets[side].rows.map((row) => norm(row[pair[side]])) : [];
-	const partners = new Set(keys("right"));
-	// Values found in both chosen columns. Only these are marked green.
-	const shared = new Set(
-		both ? keys("left").filter((key) => key && partners.has(key)) : [],
-	);
-	const joined = shared.size > 0;
-	const auto = pair?.left === best?.left && pair?.right === best?.right;
+	useEffect(() => {
+		engine.current = createEngine();
+		return () => engine.current?.close();
+	}, []);
 
-	async function loadSample() {
-		await morph(() => {
-			setOpen({ left: true, right: true });
-			setNote({ left: "", right: "" });
-			setPair(best);
-		});
-		status.current?.focus({ preventScroll: true });
-		stage.current?.scrollIntoView({ behavior: calm() ? "auto" : "smooth" });
-	}
-	async function clear(side: Side) {
-		await morph(() => {
-			setOpen({ ...open, [side]: false });
-			setHot(null);
-		});
-		document.getElementById(`choose-${side}`)?.focus();
-	}
-	function pick(side: Side, col: number) {
-		setPair({ left: 0, right: 0, ...pair, [side]: col });
-		setHot(null);
+	const { files, best, pair, result, problem } = view;
+	const both = files.left && files.right;
+	const joined = result && result.found > 0;
+	const auto = !best || (pair.left === best.left && pair.right === best.right);
+
+	/** Joins again and shows the outcome, unless something newer was asked for meanwhile. */
+	async function update(next: Want, moves = false) {
+		want.current = next;
+		const { left, right } = next.files;
+		let result: JoinInfo | null = null;
+		let problem = "";
+		if (left && right && next.pair.left !== null && next.pair.right !== null) {
+			try {
+				result =
+					(await engine.current?.join(
+						left.id,
+						right.id,
+						{ left: next.pair.left, right: next.pair.right },
+						next.how,
+					)) ?? null;
+			} catch (error) {
+				problem = explain(error);
+			}
+		}
+		if (want.current !== next) {
+			if (result) engine.current?.drop(result.id);
+			return;
+		}
+		if (shown.current) engine.current?.drop(shown.current.id);
+		shown.current = result;
+		const apply = () => {
+			setView({ ...next, result, problem });
+			setHot("");
+		};
+		if (moves) await morph(apply);
+		else apply();
 	}
 
-	const slot = (side: Side) =>
-		open[side] ? (
+	async function add(
+		chosen: Partial<Record<Side, File>>,
+		{ sheet, sample = false }: { sheet?: string; sample?: boolean } = {},
+	) {
+		const sides = Object.keys(chosen) as Side[];
+		const each = <T,>(value: T) =>
+			Object.fromEntries(sides.map((side) => [side, value]));
+		setNote((old) => ({ ...old, ...each("") }));
+		// Small files open at once, so don't flash a message for them.
+		const slow = setTimeout(
+			() => setBusy((old) => ({ ...old, ...each(true) })),
+			150,
+		);
+		const before = want.current.files;
+		const got: Files = {};
+		await Promise.all(
+			sides.map(async (side) => {
+				const source = chosen[side];
+				if (!source || !engine.current) return;
+				try {
+					const info = await engine.current.read(source, sheet);
+					got[side] = { ...info, source, sample };
+				} catch (error) {
+					setNote((old) => ({ ...old, [side]: explain(error) }));
+				}
+			}),
+		);
+		if (got.left || got.right) {
+			const files = { ...want.current.files, ...got };
+			const loaded = { ...want.current, files, best: null, pair: nobody };
+			want.current = loaded;
+			const best =
+				files.left && files.right
+					? ((await engine.current
+							?.match(files.left.id, files.right.id)
+							.catch(() => null)) ?? null)
+					: null;
+			if (want.current === loaded)
+				await update({ ...want.current, best, pair: best ?? nobody }, true);
+			for (const side of sides) {
+				const old = before[side];
+				if (old && got[side]) engine.current?.drop(old.id);
+			}
+		}
+		clearTimeout(slow);
+		setBusy((old) => ({ ...old, ...each(false) }));
+
+		const now = want.current.files;
+		if (now.left && now.right && !(before.left && before.right)) {
+			status.current?.focus({ preventScroll: true });
+			stage.current?.scrollIntoView({ behavior: calm() ? "auto" : "smooth" });
+		} else if (got.left || got.right)
+			document.getElementById(`choose-${sides[0]}`)?.focus();
+	}
+
+	const slot = (side: Side) => {
+		const file = files[side];
+		const shared = {
+			side,
+			note: note[side],
+			busy: busy[side],
+			onFile: (source: File) => add({ [side]: source }),
+		};
+		return file ? (
 			<SheetCard
-				side={side}
-				picked={both ? (pair?.[side] ?? null) : null}
-				shared={shared}
+				{...shared}
+				file={file}
+				picked={pair[side]}
+				ready={Boolean(both)}
+				keys={result?.keys[side] ?? []}
 				hot={hot}
 				onHot={setHot}
-				onPick={(col) => pick(side, col)}
-				onClear={() => clear(side)}
-			/>
-		) : (
-			<DropCard
-				side={side}
-				note={note[side]}
-				onFile={(name) =>
-					setNote({
-						...note,
-						[side]: `“${name}” wasn’t opened. This page is a preview, so it only works with the sample files for now.`,
+				onPick={(col) =>
+					update({
+						...want.current,
+						pair: { ...want.current.pair, [side]: col },
 					})
 				}
+				onSheet={(sheet) => add({ [side]: file.source }, { sheet })}
 			/>
+		) : (
+			<DropCard {...shared} />
 		);
+	};
 
 	return (
+		// biome-ignore lint/a11y/noStaticElementInteractions: only stops a file dropped beside a card from replacing the page
 		<div
 			ref={stage}
+			onDragOver={(event) => event.preventDefault()}
+			onDrop={(event) => event.preventDefault()}
 			className="stage scroll-mt-20 rounded-xl p-3 [view-transition-name:stage] md:p-8 lg:p-11"
 		>
 			<div className="relative grid grid-cols-[minmax(0,1fr)]">
@@ -119,19 +226,21 @@ export default function MergeSheets() {
 					)}
 				</div>
 
-				{both && pair ? (
+				{files.left && files.right ? (
 					<Match
 						ref={status}
+						left={files.left}
+						right={files.right}
 						pair={pair}
-						joined={joined}
-						found={keys("left").filter((key) => shared.has(key)).length}
+						result={joined ? result : null}
+						problem={problem}
 					>
-						{!auto && (
+						{!auto && best && (
 							<Button
 								variant="outline"
 								className="max-sm:w-full"
-								onClick={() => {
-									setPair(best);
+								onClick={async () => {
+									await update({ ...want.current, pair: best });
 									status.current?.focus({ preventScroll: true });
 								}}
 							>
@@ -142,22 +251,44 @@ export default function MergeSheets() {
 				) : (
 					<div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-3 px-2 pt-6 pb-3 text-center md:pt-8 md:pb-0">
 						<p className="font-medium text-balance">No files ready?</p>
-						<Button variant="outline" onClick={loadSample}>
+						<Button
+							variant="outline"
+							onClick={() => add(sampleFiles(), { sample: true })}
+						>
 							Try it with sample files
 						</Button>
 					</div>
 				)}
 
-				{joined && pair && (
+				{joined && files.left && files.right && (
 					<>
-						<Join id={`${pair.left}-${pair.right}`} />
+						<Join
+							id={`${files.left.id}-${files.right.id}-${pair.left}-${pair.right}`}
+						/>
 						<Result
+							key={`${files.left.id}-${files.right.id}`}
+							left={files.left}
+							right={files.right}
 							pair={pair}
-							shared={shared}
+							result={result}
 							how={how}
-							onHow={setHow}
+							onHow={(how) => {
+								setHow(how);
+								update({ ...want.current, how });
+							}}
 							hot={hot}
 							onHot={setHot}
+							onSave={async () => {
+								const blob = await engine.current?.write(result.id);
+								if (!blob) return "";
+								const name = `${result.name}.${blob.type === "text/csv" ? "csv" : "xlsx"}`;
+								const link = document.createElement("a");
+								link.href = URL.createObjectURL(blob);
+								link.download = name;
+								link.click();
+								setTimeout(() => URL.revokeObjectURL(link.href), 60_000);
+								return name;
+							}}
 						/>
 					</>
 				)}
@@ -187,36 +318,83 @@ function Icon({ path }: { path: string }) {
 const FILE =
 	"M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 13h8M8 17h5";
 
-function DropCard({
+/** Lets a card take a dropped file. The button beside it does the same job by keyboard. */
+function useDrop(onFile: (file: File) => void) {
+	const [over, setOver] = useState(false);
+	return {
+		over,
+		drop: {
+			onDragOver: () => setOver(true),
+			onDragLeave: (event: React.DragEvent) => {
+				if (!event.currentTarget.contains(event.relatedTarget as Node | null))
+					setOver(false);
+			},
+			onDrop: (event: React.DragEvent) => {
+				event.preventDefault();
+				setOver(false);
+				const file = event.dataTransfer.files[0];
+				if (file) onFile(file);
+			},
+		},
+	};
+}
+
+function ChooseFile({
 	side,
-	note,
+	label,
+	busy,
+	variant,
+	children,
 	onFile,
 }: {
 	side: Side;
-	note: string;
-	onFile: (name: string) => void;
+	label: string;
+	busy: boolean;
+	variant?: "outline";
+	children: ReactNode;
+	onFile: (file: File) => void;
 }) {
 	const input = useRef<HTMLInputElement>(null);
-	const [over, setOver] = useState(false);
-	const label = side === "left" ? "First file" : "Second file";
-	const take = (files: FileList | null) => files?.[0] && onFile(files[0].name);
 	return (
-		// biome-ignore lint/a11y/noStaticElementInteractions: dropping is a mouse extra; the button does the same job by keyboard
+		<>
+			<Button
+				id={`choose-${side}`}
+				aria-label={label}
+				variant={variant}
+				disabled={busy}
+				onClick={() => input.current?.click()}
+			>
+				{children}
+			</Button>
+			<input
+				ref={input}
+				type="file"
+				accept=".csv,.tsv,.txt,.xlsx,.xls"
+				hidden
+				onChange={(event) => {
+					const file = event.target.files?.[0];
+					if (file) onFile(file);
+					event.target.value = "";
+				}}
+			/>
+		</>
+	);
+}
+
+interface CardProps {
+	side: Side;
+	note: string;
+	busy: boolean;
+	onFile: (file: File) => void;
+}
+
+function DropCard({ side, note, busy, onFile }: CardProps) {
+	const { over, drop } = useDrop(onFile);
+	const label = side === "left" ? "First file" : "Second file";
+	return (
 		<div
+			{...drop}
 			style={{ viewTransitionName: `sheet-${side}` }}
-			onDragOver={(event) => {
-				event.preventDefault();
-				setOver(true);
-			}}
-			onDragLeave={(event) => {
-				if (!event.currentTarget.contains(event.relatedTarget as Node | null))
-					setOver(false);
-			}}
-			onDrop={(event) => {
-				event.preventDefault();
-				setOver(false);
-				take(event.dataTransfer.files);
-			}}
 			className={`card grid min-h-56 content-center justify-items-center gap-3 p-6 text-center transition-colors duration-150 md:min-h-76 ${over ? "border-green bg-match" : ""}`}
 		>
 			<span
@@ -225,23 +403,14 @@ function DropCard({
 				<Icon path={FILE} />
 			</span>
 			<h2>{over ? "Let go to add it" : label}</h2>
-			<Button
-				id={`choose-${side}`}
-				aria-label={`Choose ${label.toLowerCase()}`}
-				onClick={() => input.current?.click()}
+			<ChooseFile
+				side={side}
+				label={`Choose ${label.toLowerCase()}`}
+				busy={busy}
+				onFile={onFile}
 			>
-				Choose file
-			</Button>
-			<input
-				ref={input}
-				type="file"
-				accept=".csv,.xlsx"
-				hidden
-				onChange={(event) => {
-					take(event.target.files);
-					event.target.value = "";
-				}}
-			/>
+				{busy ? "Reading file…" : "Choose file"}
+			</ChooseFile>
 			<p role="status" className="max-w-[36ch] text-sm text-muted-foreground">
 				{note || "or drop it here, Excel or CSV"}
 			</p>
@@ -249,55 +418,97 @@ function DropCard({
 	);
 }
 
-const cell = "h-10 border-b border-border px-3 whitespace-nowrap md:px-4";
+const cell =
+	"h-10 max-w-64 truncate border-b border-border px-3 whitespace-nowrap md:px-4";
 const scroller = "overflow-x-auto focus-visible:-outline-offset-3";
 /** Rows shown on phones, so the result stays close. */
 const PHONE_ROWS = 3;
 
 function SheetCard({
 	side,
+	note,
+	busy,
+	onFile,
+	file,
 	picked,
-	shared,
+	ready,
+	keys,
 	hot,
 	onHot,
 	onPick,
-	onClear,
-}: {
-	side: Side;
+	onSheet,
+}: CardProps & {
+	file: Opened;
 	picked: number | null;
-	shared: Set<string>;
-	hot: string | null;
-	onHot: (key: string | null) => void;
+	/** Headings can be picked once both files are in. */
+	ready: boolean;
+	keys: string[];
+	hot: string;
+	onHot: (key: string) => void;
 	onPick: (col: number) => void;
-	onClear: () => void;
+	onSheet: (sheet: string) => void;
 }) {
-	const sheet = sheets[side];
+	const { over, drop } = useDrop(onFile);
+	const { cols, rows, size } = file;
+	const numeric = cols.map((_, i) => isNumeric(rows, i));
 	return (
 		<div
+			{...drop}
 			data-sheet
 			style={{ viewTransitionName: `sheet-${side}` }}
-			className="card relative flex min-w-0 flex-col overflow-clip"
+			className={`card relative flex min-w-0 flex-col overflow-clip ${over ? "border-green" : ""}`}
 		>
 			<div className="flex items-center gap-3 p-3 md:px-4">
 				<span className="icon-tile md:max-lg:hidden">
 					<Icon path={FILE} />
 				</span>
 				<div className="min-w-0 flex-1">
-					<h2 className="truncate text-lg md:text-lg">{sheet.file}</h2>
+					<h2 className="truncate text-lg md:text-lg" title={file.file}>
+						{file.file}
+					</h2>
 					<p className="text-sm text-muted-foreground">
-						{count(sheet.rows.length, "row")}, sample
+						{over
+							? "Let go to use this file"
+							: `${count(size, "row")}${file.sample ? ", sample" : ""}`}
 					</p>
 				</div>
-				<Button
+				<ChooseFile
+					side={side}
+					label={`Change ${file.file}`}
+					busy={busy}
 					variant="outline"
-					aria-label={`Change ${sheet.file}`}
-					onClick={onClear}
+					onFile={onFile}
 				>
-					Change
-				</Button>
+					{busy ? "Reading…" : "Change"}
+				</ChooseFile>
 			</div>
+			{note && (
+				<p role="alert" className="px-3 pb-3 text-sm md:px-4">
+					{note}
+				</p>
+			)}
+			{file.sheets.length > 1 && (
+				<label className="flex items-center gap-3 px-3 pb-3 text-sm font-medium md:px-4">
+					Sheet
+					<span className="relative flex min-w-0 flex-1 items-center">
+						<select
+							value={file.sheet}
+							disabled={busy}
+							onChange={(event) => onSheet(event.target.value)}
+							className="btn btn-outline w-full appearance-none truncate pr-11"
+						>
+							{file.sheets.map((sheet) => (
+								<option key={sheet}>{sheet}</option>
+							))}
+						</select>
+						<span className="pointer-events-none absolute right-3">
+							<Icon path="m7 10 5 5 5-5" />
+						</span>
+					</span>
+				</label>
+			)}
 			<section
-				aria-label={`${sheet.name} rows`}
+				aria-label={`${file.name} rows`}
 				// biome-ignore lint/a11y/noNoninteractiveTabindex: a scrolling table must be reachable by keyboard
 				tabIndex={0}
 				className={scroller}
@@ -305,18 +516,19 @@ function SheetCard({
 				<table className="w-full text-sm tabular-nums">
 					<thead>
 						<tr>
-							{sheet.cols.map((col, i) => (
+							{cols.map((col, i) => (
 								<th
-									key={col}
+									// biome-ignore lint/suspicious/noArrayIndexKey: columns never reorder, and two can share a name
+									key={i}
 									scope="col"
 									className="border-y border-border bg-background p-0"
 								>
 									<button
 										type="button"
 										aria-pressed={picked === i}
-										disabled={picked === null}
+										disabled={!ready}
 										onClick={() => onPick(i)}
-										className={`min-h-11 w-full px-3 font-medium whitespace-nowrap transition-colors duration-150 focus-visible:-outline-offset-4 enabled:cursor-pointer md:px-4 ${isAmount(col) ? "text-right" : "text-left"} ${picked === i ? "bg-primary text-primary-foreground focus-visible:outline-primary-foreground" : "enabled:hover:bg-border"}`}
+										className={`min-h-11 w-full px-3 font-medium whitespace-nowrap transition-colors duration-150 focus-visible:-outline-offset-4 enabled:cursor-pointer md:px-4 ${numeric[i] ? "text-right" : "text-left"} ${picked === i ? "bg-primary text-primary-foreground focus-visible:outline-primary-foreground" : "enabled:hover:bg-border"}`}
 									>
 										{col}
 									</button>
@@ -324,21 +536,22 @@ function SheetCard({
 							))}
 						</tr>
 					</thead>
-					<tbody onPointerLeave={() => onHot(null)}>
-						{sheet.rows.map((row, r) => {
-							const key = picked === null ? null : norm(row[picked]);
-							const match = key !== null && shared.has(key);
-							const lit = match && key === hot;
+					<tbody onPointerLeave={() => onHot("")}>
+						{rows.map((row, r) => {
+							const key = keys[r] ?? "";
+							const lit = key !== "" && key === hot;
 							return (
 								<tr
-									key={row[0]}
+									// biome-ignore lint/suspicious/noArrayIndexKey: the first rows of a file never reorder
+									key={r}
 									onPointerEnter={() => onHot(key)}
 									className={`last:*:border-b-transparent ${lit ? "bg-secondary" : ""} ${r >= PHONE_ROWS ? "max-md:hidden" : ""}`}
 								>
 									{row.map((value, i) => (
 										<td
-											key={sheet.cols[i]}
-											className={`${cell} ${isAmount(sheet.cols[i]) ? "text-right" : ""} ${picked === i && match ? (lit ? "bg-match-strong" : "bg-match") : ""}`}
+											// biome-ignore lint/suspicious/noArrayIndexKey: columns never reorder, and two can share a name
+											key={i}
+											className={`${cell} ${numeric[i] ? "text-right" : ""} ${picked === i && key ? (lit ? "bg-match-strong" : "bg-match") : ""}`}
 										>
 											{value}
 										</td>
@@ -349,9 +562,16 @@ function SheetCard({
 					</tbody>
 				</table>
 			</section>
-			{sheet.rows.length > PHONE_ROWS && (
-				<p className="px-3 py-2.5 text-sm text-muted-foreground md:hidden">
-					and {count(sheet.rows.length - PHONE_ROWS, "more row")}
+			{size > PHONE_ROWS && (
+				<p
+					className={`mt-auto border-border px-3 py-2.5 text-sm text-muted-foreground md:border-t md:px-4 ${size > rows.length ? "" : "md:hidden"}`}
+				>
+					<span className="md:hidden">
+						and {count(size - PHONE_ROWS, "more row")}
+					</span>
+					<span className="max-md:hidden">
+						and {count(size - rows.length, "more row")}
+					</span>
 				</p>
 			)}
 		</div>
@@ -361,20 +581,41 @@ function SheetCard({
 /** The step between the files and the result: which columns were matched, and how well. */
 function Match({
 	ref,
+	left,
+	right,
 	pair,
-	joined,
-	found,
+	result,
+	problem,
 	children,
 }: {
 	ref: Ref<HTMLDivElement>;
-	pair: Pair;
-	joined: boolean;
-	found: number;
+	left: Opened;
+	right: Opened;
+	pair: Choice;
+	result: JoinInfo | null;
+	problem: string;
 	children: ReactNode;
 }) {
+	const chosen = pair.left !== null && pair.right !== null;
+	const [title, detail] = result
+		? [
+				`${left.cols[pair.left ?? 0]} matches ${right.cols[pair.right ?? 0]}`,
+				`${result.found.toLocaleString()} of ${count(left.size, "row")} found a partner. Pick another heading to change it.`,
+			]
+		: problem
+			? ["These columns can’t be joined", problem]
+			: chosen
+				? [
+						"These two columns don’t match",
+						"Pick another heading in either file.",
+					]
+				: [
+						"We couldn’t find a shared column",
+						"Pick the heading to match on in each file.",
+					];
 	return (
 		<div
-			className={`grid justify-items-center ${joined ? "py-8 md:pt-16 md:pb-10" : "pt-3 md:pt-6"}`}
+			className={`grid justify-items-center ${result ? "py-8 md:pt-16 md:pb-10" : "pt-3 md:pt-6"}`}
 		>
 			<div
 				ref={ref}
@@ -384,23 +625,15 @@ function Match({
 				className="card arrive flex max-w-full flex-wrap items-center gap-x-4 gap-y-3 p-3 pr-5 shadow-card outline-none [animation-delay:240ms] max-sm:w-full"
 			>
 				<span
-					className={`icon-tile ${joined ? "" : "bg-secondary text-foreground"}`}
+					className={`icon-tile ${result ? "" : "bg-secondary text-foreground"}`}
 				>
 					<Icon
-						path={joined ? "m5 12.5 4.5 4.5L19 7.5" : "M12 7v6M12 17h.01"}
+						path={result ? "m5 12.5 4.5 4.5L19 7.5" : "M12 7v6M12 17h.01"}
 					/>
 				</span>
 				<div className="min-w-0 flex-1">
-					<h2 className="text-lg md:text-lg">
-						{joined
-							? `${orders.cols[pair.left]} matches ${customers.cols[pair.right]}`
-							: "These two columns don’t match"}
-					</h2>
-					<p className="text-sm text-muted-foreground">
-						{joined
-							? `${found} of ${count(orders.rows.length, "row")} found a partner. Pick another heading to change it.`
-							: "Pick another heading in either file."}
-					</p>
+					<h2 className="text-lg md:text-lg">{title}</h2>
+					<p className="max-w-[60ch] text-sm text-muted-foreground">{detail}</p>
 				</div>
 				{children}
 			</div>
@@ -415,34 +648,52 @@ const choices: { value: How; label: string }[] = [
 ];
 
 function Result({
+	left,
+	right,
 	pair,
-	shared,
+	result,
 	how,
 	onHow,
 	hot,
 	onHot,
+	onSave,
 }: {
-	pair: Pair;
-	shared: Set<string>;
+	left: Opened;
+	right: Opened;
+	pair: Choice;
+	result: JoinInfo;
 	how: How;
 	onHow: (how: How) => void;
-	hot: string | null;
-	onHot: (key: string | null) => void;
+	hot: string;
+	onHot: (key: string) => void;
+	/** Makes the file and returns its name. */
+	onSave: () => Promise<string>;
 }) {
-	const [saved, setSaved] = useState(false);
-	const split = orders.cols.length;
-	const { cols, rows } = merge(orders, customers, pair, how);
-	const alone = (sheet: Sheet, col: number) =>
-		sheet.rows.filter((row) => !shared.has(norm(row[col]))).length;
-	const left = alone(orders, pair.left);
-	const right = alone(customers, pair.right);
+	const [saving, setSaving] = useState(false);
+	const [saved, setSaved] = useState("");
+	const { cols, rows, size, split, repeated, leftAlone, rightAlone } = result;
+	const numeric = cols.map((_, i) => isNumeric(rows, i));
 	const about = {
-		left: left
-			? `Every row in ${orders.name}. ${count(left, "row")} had no match, so the new cells are blank.`
-			: `Every row in ${orders.name}. All of them found a match.`,
-		inner: `Only rows found in both files. ${left} from ${orders.name} and ${right} from ${customers.name} are left out.`,
+		left: leftAlone
+			? `Every row in ${left.name}. ${count(leftAlone, "row")} had no match, so the new cells are blank.`
+			: `Every row in ${left.name}. All of them found a match.`,
+		inner: `Only rows found in both files. ${leftAlone.toLocaleString()} from ${left.name} and ${rightAlone.toLocaleString()} from ${right.name} are left out.`,
 		full: "Every row from both files. Cells are blank where there was no match.",
 	}[how];
+	const twice = repeated
+		? ` ${count(repeated, "row")} had more than one match in ${right.name}, so you’ll see ${repeated === 1 ? "it" : "them"} more than once.`
+		: "";
+
+	async function save() {
+		setSaving(true);
+		try {
+			const name = await onSave();
+			setSaved(name && `Downloaded as “${name}”.`);
+		} catch (error) {
+			setSaved(explain(error));
+		}
+		setSaving(false);
+	}
 
 	return (
 		<section
@@ -454,7 +705,7 @@ function Result({
 				<div>
 					<h2 id="merged">Your merged sheet</h2>
 					<p role="status" className="text-muted-foreground tabular-nums">
-						{count(rows.length, "row")}, {count(cols.length, "column")}
+						{count(size, "row")}, {count(cols.length, "column")}
 					</p>
 				</div>
 				<div className="flex flex-wrap items-center gap-3 max-sm:w-full">
@@ -470,20 +721,26 @@ function Result({
 									name="how"
 									value={value}
 									checked={how === value}
-									onChange={() => onHow(value)}
+									onChange={() => {
+										setSaved("");
+										onHow(value);
+									}}
 								/>
 								{label}
 							</label>
 						))}
 					</div>
-					<Button onClick={() => setSaved(true)} className="max-sm:w-full">
-						Download Excel file
+					<Button onClick={save} disabled={saving} className="max-sm:w-full">
+						{saving
+							? "Making your file…"
+							: `Download ${result.format === "csv" ? "CSV" : "Excel"} file`}
 					</Button>
 				</div>
 				<p role="status" className="w-full text-sm text-muted-foreground">
-					{saved
-						? "This is sample data, so there’s nothing to save yet."
-						: about}
+					{saved || about + twice}
+					{!saved &&
+						result.format === "csv" &&
+						" It’s too big for one Excel file, so you’ll get a CSV."}
 				</p>
 			</div>
 			<div key={`${pair.left}-${pair.right}`} className="relative">
@@ -498,30 +755,32 @@ function Result({
 							<tr className="bg-background">
 								{cols.map((col, i) => (
 									<th
-										// biome-ignore lint/suspicious/noArrayIndexKey: columns never reorder, and both files can share a name
-										key={`${i < split}-${col}`}
+										// biome-ignore lint/suspicious/noArrayIndexKey: columns never reorder, and two can share a name
+										key={i}
 										scope="col"
-										className={`h-11 border-y border-border px-3 font-medium whitespace-nowrap md:px-4 ${isAmount(col) ? "text-right" : "text-left"}`}
+										className={`h-11 border-y border-border px-3 font-medium whitespace-nowrap md:px-4 ${numeric[i] ? "text-right" : "text-left"}`}
 									>
 										{col}
 									</th>
 								))}
 							</tr>
 						</thead>
-						<tbody onPointerLeave={() => onHot(null)}>
-							{rows.map((row) => {
-								const lit = shared.has(row.key) && row.key === hot;
+						<tbody onPointerLeave={() => onHot("")}>
+							{rows.map((row, r) => {
+								const key = result.keys.result[r];
+								const lit = key !== "" && key === hot;
 								return (
 									<tr
-										key={row.id}
-										onPointerEnter={() => onHot(row.key)}
+										// biome-ignore lint/suspicious/noArrayIndexKey: rows are replaced as a whole
+										key={r}
+										onPointerEnter={() => onHot(key)}
 										className={`enter last:*:border-b-transparent ${lit ? "bg-secondary" : ""}`}
 									>
-										{row.cells.map((value, i) => (
+										{row.map((value, i) => (
 											<td
-												// biome-ignore lint/suspicious/noArrayIndexKey: columns never reorder, and both files can share a name
-												key={`${i < split}-${cols[i]}`}
-												className={`${cell} ${isAmount(cols[i]) ? "text-right" : ""} ${value === null ? "text-muted-foreground" : i >= split ? (lit ? "bg-match-strong" : "bg-match") : ""}`}
+												// biome-ignore lint/suspicious/noArrayIndexKey: columns never reorder, and two can share a name
+												key={i}
+												className={`${cell} ${numeric[i] ? "text-right" : ""} ${value === null ? "text-muted-foreground" : i >= split ? (lit ? "bg-match-strong" : "bg-match") : ""}`}
 											>
 												{value ?? "blank"}
 											</td>
@@ -540,8 +799,9 @@ function Result({
 				</div>
 			</div>
 			<p className="border-t border-border px-4 py-3 text-sm text-muted-foreground md:px-6">
-				<span className="lg:hidden">Scroll sideways to see more. </span>
-				Green cells came from {customers.name}.
+				{size > rows.length &&
+					`These are the first ${rows.length} rows. The download has all ${size.toLocaleString()}. `}
+				Green cells came from {right.name}.
 			</p>
 		</section>
 	);

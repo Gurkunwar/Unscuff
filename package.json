@@ -4,9 +4,9 @@
 	"description": "",
 	"main": "index.js",
 	"scripts": {
-		"test": "pnpm --filter @unscuff/web test",
+		"test": "pnpm -r test",
 		"dev": "pnpm --filter @unscuff/web dev",
-		"build": "pnpm --filter @unscuff/web build",
+		"build": "pnpm -r build",
 		"check": "biome check .",
 		"fix": "biome check --write ."
 	},
