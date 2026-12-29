@@ -1,0 +1,51 @@
+{
+	"id": "match-layout",
+	"title": "Put any client’s Excel file into your own columns",
+	"heading": "Match a client’s layout",
+	"lead": "Their columns, moved into yours. Match a client once and next month it is done.",
+	"problem": "Every client sends different columns",
+	"summary": "Turn their columns into yours",
+	"icon": "M8 3 4 7l4 4M4 7h16M16 21l4-4-4-4M20 17H4",
+	"category": "collect",
+	"users": ["accountant"],
+	"inputs": [
+		{
+			"name": "mine",
+			"accept": ["csv", "xlsx", "xls", "json"]
+		},
+		{
+			"name": "theirs",
+			"accept": ["csv", "xlsx", "xls", "json"]
+		}
+	],
+	"params": {
+		"layout": {
+			"type": "columns",
+			"from": "mine"
+		}
+	},
+	"steps": [
+		{
+			"op": "read"
+		},
+		{
+			"op": "map",
+			"to": "$layout"
+		},
+		{
+			"op": "write",
+			"format": "xlsx"
+		}
+	],
+	"tier": "premium",
+	"seo": {
+		"keywords": [
+			"map excel columns to template",
+			"change column order in excel",
+			"different column names in excel files",
+			"client data to my format",
+			"rename columns in bulk"
+		],
+		"faq": "faq.md"
+	}
+}

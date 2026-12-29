@@ -1,0 +1,14 @@
+---
+import { API } from "../api";
+import Base from "../layouts/Base.astro";
+import SendFile from "../panels/SendFile";
+---
+
+<Base
+	title="Send a file | Unscuff"
+	description="Check a file in your browser and send it to the person who asked for it."
+	finder={false}
+	connect={`${API} https://www.googleapis.com`}
+>
+	<SendFile client:only="react" />
+</Base>

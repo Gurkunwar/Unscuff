@@ -2,6 +2,8 @@ node_modules/
 dist/
 .astro/
 .wrangler/
+.dev/
+.dev.vars
 .venv/
 __pycache__/
 .env*

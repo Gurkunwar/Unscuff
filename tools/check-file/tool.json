@@ -1,0 +1,41 @@
+{
+	"id": "check-file",
+	"title": "Check an Excel or CSV file for problems",
+	"heading": "Check a file",
+	"lead": "Find blanks, repeats, odd values and mixed formats before they cause trouble.",
+	"problem": "Is this file any good?",
+	"summary": "Find blanks, repeats and odd values",
+	"icon": "M19 11a8 8 0 1 1-16 0 8 8 0 0 1 16 0M21 21l-4.300-4.300M8 11l2 2 4-4",
+	"category": "understand",
+	"users": ["small-business", "accountant"],
+	"inputs": [
+		{
+			"name": "file",
+			"accept": ["csv", "xlsx", "xls", "json"]
+		}
+	],
+	"params": {},
+	"steps": [
+		{
+			"op": "read"
+		},
+		{
+			"op": "profile"
+		},
+		{
+			"op": "write",
+			"format": "xlsx"
+		}
+	],
+	"tier": "free",
+	"seo": {
+		"keywords": [
+			"check excel file for errors",
+			"data quality check",
+			"find blank cells",
+			"find errors in csv",
+			"data health check"
+		],
+		"faq": "faq.md"
+	}
+}

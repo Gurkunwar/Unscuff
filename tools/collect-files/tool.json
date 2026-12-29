@@ -1,0 +1,47 @@
+{
+	"id": "collect-files",
+	"title": "Collect Excel files from others with a checked upload link",
+	"heading": "Checked upload link",
+	"lead": "Share a link. Files are checked before they reach your Google Drive, so only good ones arrive.",
+	"problem": "People keep sending me wrong files",
+	"summary": "Only good files reach your Drive",
+	"icon": "M12 3v12M8 7l4-4 4 4M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4",
+	"privacy": "Checked in the browser, then sent straight to your Google Drive",
+	"category": "collect",
+	"users": ["accountant", "hr", "coaching"],
+	"inputs": [
+		{
+			"name": "file",
+			"accept": ["csv", "xlsx", "xls", "json"]
+		}
+	],
+	"params": {
+		"rules": {
+			"type": "rules",
+			"from": "file"
+		}
+	},
+	"steps": [
+		{
+			"op": "read"
+		},
+		{
+			"op": "infer"
+		},
+		{
+			"op": "validate",
+			"rules": "$rules"
+		}
+	],
+	"tier": "premium",
+	"seo": {
+		"keywords": [
+			"collect files from clients",
+			"upload link to google drive",
+			"file request with validation",
+			"collect excel files from others",
+			"check files before upload"
+		],
+		"faq": "faq.md"
+	}
+}

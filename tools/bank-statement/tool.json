@@ -1,0 +1,57 @@
+{
+	"id": "bank-statement",
+	"title": "Convert a bank statement PDF to Excel or Tally",
+	"heading": "Bank statement to Excel",
+	"lead": "Turn the PDF from your bank into rows you can sort, or import into Tally.",
+	"problem": "My bank statement is a PDF",
+	"summary": "PDF to Excel, CSV or Tally",
+	"icon": "M3 22h18M6 18v-7M10 18v-7M14 18v-7M18 18v-7M12 2l8 5H4z",
+	"example": {
+		"before": [
+			["Statement.pdf"],
+			["01/04 UPI Gupta 2,450.00 97,550.00"],
+			["02/04 NEFT Meera 5,000.00 1,02,550.00"],
+			["05/04 Insurance 5,312.75 97,237.25"]
+		],
+		"after": [
+			["Date", "Details", "Amount"],
+			["01/04/2027", "UPI Gupta", "-2,450.00"],
+			["02/04/2027", "NEFT Meera", "5,000.00"],
+			["05/04/2027", "Insurance", "-5,312.75"]
+		]
+	},
+	"category": "money",
+	"users": ["accountant"],
+	"inputs": [
+		{
+			"name": "statement",
+			"accept": ["pdf"]
+		}
+	],
+	"params": {
+		"format": {
+			"enum": ["xlsx", "csv", "tally"],
+			"default": "xlsx"
+		}
+	},
+	"steps": [
+		{
+			"op": "extract_pdf"
+		},
+		{
+			"op": "write",
+			"format": "$format"
+		}
+	],
+	"tier": "premium",
+	"seo": {
+		"keywords": [
+			"bank statement pdf to excel",
+			"convert bank statement to csv",
+			"import bank statement into tally",
+			"pdf to tally xml",
+			"bank passbook to excel"
+		],
+		"faq": "faq.md"
+	}
+}

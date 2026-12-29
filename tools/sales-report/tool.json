@@ -1,0 +1,48 @@
+{
+	"id": "sales-report",
+	"title": "Make a sales report from Shopify or marketplace orders",
+	"heading": "Sales report from orders",
+	"lead": "Drop in the orders file from your shop and get the report, every month.",
+	"problem": "I have orders but no report",
+	"summary": "Sales by month, product and place",
+	"icon": "M3 3v18h18M8 17v-4M13 17V8M18 17v-7",
+	"category": "understand",
+	"users": ["small-business"],
+	"inputs": [
+		{
+			"name": "file",
+			"accept": ["csv", "xlsx", "xls", "json"]
+		}
+	],
+	"params": {
+		"roles": {
+			"type": "columns",
+			"from": "file",
+			"default": "auto"
+		}
+	},
+	"steps": [
+		{
+			"op": "read"
+		},
+		{
+			"op": "report",
+			"roles": "$roles"
+		},
+		{
+			"op": "write",
+			"format": "xlsx"
+		}
+	],
+	"tier": "premium",
+	"seo": {
+		"keywords": [
+			"shopify orders report excel",
+			"sales report from csv",
+			"monthly sales summary",
+			"amazon order report",
+			"meesho sales report"
+		],
+		"faq": "faq.md"
+	}
+}

@@ -1,0 +1,57 @@
+{
+	"id": "compare-files",
+	"title": "Compare two Excel or CSV files",
+	"heading": "Compare two files",
+	"lead": "See what was added, removed or changed between an old and a new version.",
+	"problem": "What changed since last time?",
+	"summary": "See added, removed and changed rows",
+	"icon": "M21 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0M9 6a3 3 0 1 1-6 0 3 3 0 0 1 6 0M13 6h3a2 2 0 0 1 2 2v7M11 18H8a2 2 0 0 1-2-2V9",
+	"category": "understand",
+	"users": ["small-business", "accountant"],
+	"inputs": [
+		{
+			"name": "left",
+			"accept": ["csv", "xlsx", "xls", "json"]
+		},
+		{
+			"name": "right",
+			"accept": ["csv", "xlsx", "xls", "json"]
+		}
+	],
+	"params": {
+		"key": {
+			"type": "column",
+			"from": "left",
+			"default": "auto"
+		},
+		"only": {
+			"enum": ["all", "changed", "added", "removed"],
+			"default": "all"
+		}
+	},
+	"steps": [
+		{
+			"op": "read"
+		},
+		{
+			"op": "diff",
+			"on": "$key",
+			"only": "$only"
+		},
+		{
+			"op": "write",
+			"format": "xlsx"
+		}
+	],
+	"tier": "free",
+	"seo": {
+		"keywords": [
+			"compare two excel files",
+			"find differences between two sheets",
+			"excel diff",
+			"what changed between two versions",
+			"compare two lists"
+		],
+		"faq": "faq.md"
+	}
+}

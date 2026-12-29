@@ -29,6 +29,10 @@ export async function read(file: File, sheet?: string): Promise<Opened> {
 	if (zip || oldExcel) return readExcel(bytes, file.name, name, sheet);
 
 	const content = decode(bytes, file.name);
+	if (/^\s*[[{]/.test(content)) {
+		const table = readJson(content, name, file.name);
+		if (table) return { ...table, sheet: "", sheets: [] };
+	}
 	// Many portals export a web page or XML and call it .xls.
 	if (content.trimStart().startsWith("<"))
 		return readExcel(bytes, file.name, name, sheet);
@@ -61,12 +65,80 @@ function parse(content: string): string[][] {
 	// Excel's own hint about the separator, not data.
 	const hint = content.match(/^sep=(.)\r?\n/i);
 	const body = hint ? content.slice(hint[0].length) : content;
-	const options = { delimiter: hint?.[1], skipEmptyLines: "greedy" } as const;
+	// Blank lines are kept, so row numbers match Excel, but they must not sway the guess of the separator.
+	const delimiter =
+		hint?.[1] ??
+		Papa.parse(body.slice(0, 200_000), {
+			preview: 50,
+			skipEmptyLines: "greedy",
+		}).meta.delimiter;
+	const options = { delimiter };
 	const result = Papa.parse<string[]>(body, options);
 	// One stray quote mark would swallow every row after it, so read quotes as plain text instead.
 	if (result.errors.some((error) => error.code === "MissingQuotes"))
 		return Papa.parse<string[]>(body, { ...options, quoteChar: "\0" }).data;
 	return result.data;
+}
+
+/** Reads a list of records. Returns null if this isn't JSON, because a CSV may start with a bracket too. */
+function readJson(content: string, name: string, file: string): Table | null {
+	let data: unknown;
+	try {
+		data = JSON.parse(content);
+	} catch {
+		try {
+			// One record per line.
+			data = content
+				.split("\n")
+				.filter((line) => line.trim())
+				.map((line) => JSON.parse(line));
+		} catch {
+			if (/\.json$/i.test(file)) throw notASheet(file);
+			return null;
+		}
+	}
+	// APIs often wrap the list: { "data": [ … ] }.
+	const list = Array.isArray(data)
+		? data
+		: (Object.values(data as object).find(
+				(value) => Array.isArray(value) && typeof value[0] === "object",
+			) ?? [data]);
+	const places = new Map<string, number>();
+	const rows = (list as unknown[]).map((record) => {
+		const row: Cell[] = [];
+		const put = (path: string, value: unknown) => {
+			if (value && typeof value === "object" && !Array.isArray(value)) {
+				for (const [name, inner] of Object.entries(value))
+					put(path ? `${path}.${name}` : name, inner);
+				return;
+			}
+			const heading = path || "Value";
+			const place = places.get(heading) ?? places.size;
+			places.set(heading, place);
+			row[place] = jsonCell(value);
+		};
+		put("", record);
+		return row;
+	});
+	if (rows.length === 0 || places.size === 0) throw empty(file);
+	return {
+		name,
+		cols: [...places.keys()],
+		size: rows.length,
+		row: (index) => rows[index],
+	};
+}
+
+function jsonCell(value: unknown): Cell {
+	if (value == null) return "";
+	if (typeof value === "number") return { t: "n", v: value };
+	if (typeof value === "boolean")
+		return { t: "b", v: value, w: value ? "TRUE" : "FALSE" };
+	if (Array.isArray(value))
+		return value.some((item) => item && typeof item === "object")
+			? JSON.stringify(value)
+			: value.join(", ");
+	return String(value);
 }
 
 async function readExcel(
@@ -122,7 +194,13 @@ async function readExcel(
 function shape(name: string, file: string, all: Cell[][]): Table {
 	const filled = (row: Cell[] | undefined) =>
 		row?.reduce((n: number, cell) => n + (text(cell).trim() ? 1 : 0), 0) ?? 0;
-	const rows = all.filter((row) => row?.some((cell) => text(cell).trim()));
+	const rows: Cell[][] = [];
+	const lines: number[] = [];
+	for (let i = 0; i < all.length; i++)
+		if (all[i]?.some((cell) => text(cell).trim())) {
+			rows.push(all[i]);
+			lines.push(i + 1);
+		}
 	if (rows.length === 0) throw empty(file);
 
 	const top = rows.slice(0, HEADER_ROWS).map(filled);
@@ -151,6 +229,7 @@ function shape(name: string, file: string, all: Cell[][]): Table {
 		),
 		size: body.length,
 		row: (index) => body[index],
+		line: (index) => lines[head + 1 + index],
 	};
 }
 
@@ -158,5 +237,5 @@ const empty = (file: string) => new EngineError("empty", `“${file}” is empty
 const notASheet = (file: string) =>
 	new EngineError(
 		"not_a_sheet",
-		`We couldn’t read “${file}”. Add an Excel or CSV file.`,
+		`We couldn’t read “${file}”. Add an Excel, CSV or JSON file.`,
 	);

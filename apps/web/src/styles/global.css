@@ -130,6 +130,11 @@
 		@apply min-h-11 border border-input bg-card px-4 text-sm text-foreground enabled:hover:bg-secondary;
 	}
 
+	/* A box to type in. */
+	.field {
+		@apply min-h-11 rounded-md border border-input bg-card px-3 text-base text-foreground placeholder:text-muted-foreground;
+	}
+
 	/* A choice in a row: a link to the current page, or a label around a radio. */
 	.pill {
 		@apply relative flex min-h-11 shrink-0 cursor-pointer items-center gap-2 rounded-full border border-border bg-card px-4 text-sm font-medium transition-colors duration-150 hover:border-input has-checked:border-primary has-checked:bg-primary has-checked:text-primary-foreground has-focus-visible:outline-3 has-focus-visible:outline-offset-3 has-focus-visible:outline-ring aria-[current]:border-primary aria-[current]:bg-primary aria-[current]:text-primary-foreground;

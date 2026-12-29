@@ -1,0 +1,31 @@
+{
+	"id": "sheet-alarm",
+	"title": "Get an email when a Google Sheet stops updating or breaks",
+	"heading": "Google Sheet alarm",
+	"lead": "Get an email when a sheet stops updating, loses rows or shows errors.",
+	"problem": "A sheet broke and nobody noticed",
+	"summary": "An email when a Google Sheet breaks",
+	"icon": "M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.300 21a1.940 1.940 0 0 0 3.400 0",
+	"privacy": "Runs in your own Google account, we never see your sheet",
+	"category": "understand",
+	"users": ["small-business", "accountant"],
+	"inputs": [],
+	"params": {},
+	"steps": [
+		{
+			"op": "script",
+			"runs_on": "google-apps-script"
+		}
+	],
+	"tier": "premium",
+	"seo": {
+		"keywords": [
+			"google sheets alert when not updated",
+			"email when google sheet changes",
+			"monitor google sheet",
+			"google form stopped updating",
+			"sheet ref error alert"
+		],
+		"faq": "faq.md"
+	}
+}

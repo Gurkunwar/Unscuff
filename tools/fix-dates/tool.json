@@ -1,0 +1,68 @@
+{
+	"id": "fix-dates",
+	"title": "Fix dates in Excel or CSV",
+	"heading": "Fix dates",
+	"lead": "Every date in one format, and real dates that Excel can sort.",
+	"problem": "Dates are a mess",
+	"summary": "One format, and Excel can sort them",
+	"icon": "M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z",
+	"example": {
+		"before": [
+			["Employee", "Joined"],
+			["Asha Rani", "25/03/2024"],
+			["Ravi Kumar", "5-Apr-24"],
+			["Meena Shah", "2023-11-02"]
+		],
+		"after": [
+			["Employee", "Joined"],
+			["Asha Rani", "25/03/2024"],
+			["Ravi Kumar", "05/04/2024"],
+			["Meena Shah", "02/11/2023"]
+		]
+	},
+	"category": "cleaning",
+	"users": ["small-business", "accountant"],
+	"inputs": [
+		{
+			"name": "file",
+			"accept": ["csv", "xlsx", "xls", "json"]
+		}
+	],
+	"params": {
+		"cols": {
+			"type": "columns",
+			"from": "file",
+			"default": "auto"
+		},
+		"style": {
+			"enum": ["slash", "name", "iso"],
+			"default": "slash"
+		}
+	},
+	"steps": [
+		{
+			"op": "read"
+		},
+		{
+			"op": "clean",
+			"kind": "date",
+			"on": "$cols",
+			"style": "$style"
+		},
+		{
+			"op": "write",
+			"format": "xlsx"
+		}
+	],
+	"tier": "free",
+	"seo": {
+		"keywords": [
+			"change date format in excel",
+			"convert text to date",
+			"dd/mm/yyyy to mm/dd/yyyy",
+			"excel dates not sorting",
+			"fix wrong dates"
+		],
+		"faq": "faq.md"
+	}
+}

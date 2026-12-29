@@ -1,0 +1,49 @@
+{
+	"id": "check-gstin",
+	"title": "Check GSTIN numbers in Excel or CSV",
+	"heading": "Check GSTIN numbers",
+	"lead": "Find mistyped GSTINs in a whole list, and see the state of every one.",
+	"problem": "A GSTIN in my list may be wrong",
+	"summary": "Find mistyped GSTINs in a list",
+	"icon": "M9 11l2 2 4-4M5 3h14v18l-2.500-2-2.500 2-2-2-2 2-2.500-2L5 21z",
+	"category": "money",
+	"users": ["small-business", "accountant"],
+	"inputs": [
+		{
+			"name": "file",
+			"accept": ["csv", "xlsx", "xls", "json"]
+		}
+	],
+	"params": {
+		"cols": {
+			"type": "columns",
+			"from": "file",
+			"default": "auto"
+		}
+	},
+	"steps": [
+		{
+			"op": "read"
+		},
+		{
+			"op": "clean",
+			"kind": "gstin",
+			"on": "$cols"
+		},
+		{
+			"op": "write",
+			"format": "xlsx"
+		}
+	],
+	"tier": "free",
+	"seo": {
+		"keywords": [
+			"gstin validator",
+			"check gst number in excel",
+			"bulk gst verification",
+			"gst number format check",
+			"gst state code"
+		],
+		"faq": "faq.md"
+	}
+}

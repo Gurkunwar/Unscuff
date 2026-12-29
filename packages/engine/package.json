@@ -9,7 +9,9 @@
 		"build": "tsc"
 	},
 	"dependencies": {
+		"fflate": "^0.8.4",
 		"papaparse": "5.7.2",
+		"pdfjs-dist": "^6.5.438",
 		"xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz"
 	},
 	"devDependencies": {

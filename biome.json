@@ -47,6 +47,16 @@
 					}
 				}
 			}
+		},
+		{
+			"includes": ["**/*.gs.js"],
+			"linter": {
+				"rules": {
+					"correctness": {
+						"noUnusedVariables": "off"
+					}
+				}
+			}
 		}
 	]
 }

@@ -16,7 +16,7 @@ const stem = (word: string) =>
 
 /**
  * Plain-word search. A tool matches when every useful word is found, or at least two are;
- * words in its name count most. Returns null when the query has no useful word yet.
+ * words in its name count most, and so does the whole phrase ("excel to csv"). Returns null when the query has no useful word yet.
  */
 export function find<T extends { name: string; words: string }>(
 	query: string,
@@ -35,14 +35,19 @@ export function find<T extends { name: string; words: string }>(
 	}
 	const has = (text: string, w: string) =>
 		words(text).some((x) => x.startsWith(w));
+	const phrase = words(query).join(" ");
 	return tools
 		.map((tool) => {
 			const inName = wanted.filter((w) => has(tool.name, w)).length;
 			const hits = wanted.filter((w) =>
 				has(`${tool.name} ${tool.words}`, w),
 			).length;
+			const exact = words(tool.words).join(" ").includes(phrase);
 			const matched = hits === wanted.length || hits >= 2;
-			return { tool, score: matched ? hits * 3 + inName * 2 : 0 };
+			return {
+				tool,
+				score: matched ? hits * 3 + inName * 2 + (exact ? 4 : 0) : 0,
+			};
 		})
 		.filter(({ score }) => score > 0)
 		.sort((a, b) => b.score - a.score)

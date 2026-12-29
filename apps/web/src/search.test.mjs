@@ -32,3 +32,11 @@ test("results stay while a word that starts like a filler word is typed", () => 
 	for (const typed of ["m", "me", "mer", "merge"])
 		assert.equal(first(typed), "Merge two sheets");
 });
+
+test("the whole phrase beats the same words apart", () => {
+	const tools = [
+		{ name: "Combine", words: "Combine Excel or CSV files" },
+		{ name: "Convert", words: "Convert Excel and CSV files excel to csv" },
+	];
+	assert.equal(find("excel to csv", tools)[0].name, "Convert");
+});

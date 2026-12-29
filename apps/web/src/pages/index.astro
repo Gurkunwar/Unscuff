@@ -1,38 +1,51 @@
 ---
-import { getCollection } from "astro:content";
+import { API } from "../api";
 import { categories, categoryIds } from "../categories";
 import Example from "../components/Example.astro";
 import ToolFinder from "../components/ToolFinder.astro";
 import ToolIcon from "../components/ToolIcon.astro";
 import Base from "../layouts/Base.astro";
 import ToolList from "../layouts/ToolList.astro";
+import { liveTools } from "../tools";
 
 const PER_CATEGORY = 4;
 const PER_CATEGORY_PHONE = 2;
-const tools = await getCollection("tools");
-// ponytail: the first five by name; rank by daily_tool_metrics once the pipeline runs (M2)
-const problems = tools.filter((t) => t.data.example).slice(0, 5);
+const tools = await liveTools();
+// ponytail: picked by hand; rank by daily_tool_metrics once the pipeline runs (M2)
+const PROBLEMS = [
+	"merge-sheets",
+	"remove-duplicates",
+	"fix-dates",
+	"bank-statement",
+	"fix-phone-numbers",
+];
+const problems = PROBLEMS.flatMap((id) => tools.find((t) => t.id === id) ?? []);
 const groups = categoryIds
 	.map((id) => ({ id, tools: tools.filter((t) => t.data.category === id) }))
 	.filter((group) => group.tools.length > 0);
 const facts = [
-	["Nothing is uploaded", "Your file is opened and fixed on your own device."],
+	["We never get your file", "It is opened and fixed on your own device."],
 	[
-		"Free, no account",
-		"Open a tool and start. There is nothing to sign up for.",
+		"Free, no sign-up",
+		API
+			? "Open a tool and start. Only collecting files from others needs a Google account."
+			: "Open a tool and start. There is nothing to sign up for.",
 	],
-	["Excel and CSV", "Use the file you already have. No formulas needed."],
+	[
+		"Excel, CSV, JSON and PDF",
+		"Use the file you already have. No formulas needed.",
+	],
 ];
 ---
 
 <Base
 	title="Unscuff: Messy file in. Clean file out."
-	description="Free tools that fix everyday spreadsheet problems inside your browser. Your files are never uploaded."
+	description="Free tools that fix everyday spreadsheet problems inside your browser. We never receive your files."
 	finder={false}
 >
 	<section class="grid justify-items-center gap-4 text-center md:pt-4">
 		<h1 class="text-hero">What’s wrong with your sheet?</h1>
-		<p class="lead text-balance md:text-xl">Free fixes that run inside your browser. Your files are never uploaded.</p>
+		<p class="lead text-balance md:text-xl">Free fixes that run inside your browser. We never receive your files.</p>
 		<div class="mt-3 w-full max-w-160"><ToolFinder label="Describe it in your own words" large /></div>
 	</section>
 

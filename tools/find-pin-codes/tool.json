@@ -1,0 +1,49 @@
+{
+	"id": "find-pin-codes",
+	"title": "Find district and state from PIN codes in Excel",
+	"heading": "Add places from PIN codes",
+	"lead": "District and state filled in for every Indian PIN code in your list.",
+	"problem": "I have PIN codes but no city or state",
+	"summary": "Fill in district and state",
+	"icon": "M20 10c0 5-5.500 10.200-7.400 11.800a1 1 0 0 1-1.200 0C9.500 20.200 4 15 4 10a8 8 0 0 1 16 0M15 10a3 3 0 1 1-6 0 3 3 0 0 1 6 0",
+	"category": "cleaning",
+	"users": ["small-business", "hr"],
+	"inputs": [
+		{
+			"name": "file",
+			"accept": ["csv", "xlsx", "xls", "json"]
+		}
+	],
+	"params": {
+		"cols": {
+			"type": "columns",
+			"from": "file",
+			"default": "auto"
+		}
+	},
+	"steps": [
+		{
+			"op": "read"
+		},
+		{
+			"op": "clean",
+			"kind": "pin",
+			"on": "$cols"
+		},
+		{
+			"op": "write",
+			"format": "xlsx"
+		}
+	],
+	"tier": "free",
+	"seo": {
+		"keywords": [
+			"pincode to district and state",
+			"find city from pincode in excel",
+			"bulk pincode lookup",
+			"check pin codes",
+			"pincode list"
+		],
+		"faq": "faq.md"
+	}
+}

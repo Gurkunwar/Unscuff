@@ -1,0 +1,16 @@
+// Deploy: see README.md. The three secrets are set with `wrangler secret put`, never written here.
+{
+	"name": "unscuff-api",
+	"main": "src/index.ts",
+	"compatibility_date": "2026-12-01",
+	"d1_databases": [
+		{
+			"binding": "DB",
+			"database_name": "unscuff",
+			"database_id": "SET_ME",
+			"migrations_dir": "migrations"
+		}
+	],
+	"vars": { "SITE": "https://SET_ME" },
+	"triggers": { "crons": ["30 20 * * *"] }
+}

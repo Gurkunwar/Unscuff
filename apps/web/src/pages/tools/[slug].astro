@@ -1,12 +1,26 @@
 ---
-import { getCollection, getEntry } from "astro:content";
+import { getEntry } from "astro:content";
+import { API } from "../../api";
 import { categories } from "../../categories";
 import Base from "../../layouts/Base.astro";
 import ToolList from "../../layouts/ToolList.astro";
+import BankStatement from "../../panels/BankStatement";
+import CheckFile from "../../panels/CheckFile";
+import CleanColumns from "../../panels/CleanColumns";
+import CollectFiles from "../../panels/CollectFiles";
+import CombineFiles from "../../panels/CombineFiles";
+import CompareFiles from "../../panels/CompareFiles";
+import ConvertFile from "../../panels/ConvertFile";
+import MatchLayout from "../../panels/MatchLayout";
 import MergeSheets from "../../panels/MergeSheets";
+import RemoveDuplicates from "../../panels/RemoveDuplicates";
+import SalesReport from "../../panels/SalesReport";
+import SheetAlarm from "../../panels/SheetAlarm";
+import SplitFile from "../../panels/SplitFile";
+import { liveTools } from "../../tools";
 
 export async function getStaticPaths() {
-	const tools = await getCollection("tools");
+	const tools = await liveTools();
 	return tools.map((tool) => ({
 		params: { slug: tool.id },
 		props: { tool, tools },
@@ -14,7 +28,7 @@ export async function getStaticPaths() {
 }
 
 const { tool, tools } = Astro.props;
-const { title, heading, lead, category } = tool.data;
+const { title, heading, lead, category, privacy, tier } = tool.data;
 // The same category first, then the rest; sort keeps the order inside each part.
 const related = tools
 	.filter((t) => t.id !== tool.id)
@@ -38,7 +52,8 @@ if (questions.length === 0)
 
 <Base
 	title={`${title} | Unscuff`}
-	description={`${title}, inside your browser. Your files are never uploaded.`}
+	description={`${title}. ${privacy ?? "Runs inside your browser, nothing is uploaded"}.`}
+	connect={tool.id === "collect-files" ? API : ""}
 >
 	<div class="grid justify-items-center gap-3 text-center">
 		<a href={`/category/${category}/`} class="-my-2 inline-flex min-h-11 items-center text-sm font-medium text-muted-foreground underline-offset-4 hover:text-foreground hover:underline lg:hidden">{categories[category].name}</a>
@@ -46,10 +61,28 @@ if (questions.length === 0)
 		<p class="lead text-balance">{lead}</p>
 		<p class="flex items-center gap-2 text-sm font-medium text-green">
 			<svg class="shrink-0" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2.5"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>
-			Runs in your browser, nothing is uploaded
+			{privacy ?? "Runs in your browser, nothing is uploaded"}
 		</p>
+		{tier === "premium" && <p class="text-sm text-muted-foreground">A premium tool, free to try for now</p>}
 	</div>
-	{tool.id === "merge-sheets" ? <MergeSheets client:load /> : <p>This tool is coming soon.</p>}
+	{tool.id === "merge-sheets" && <MergeSheets client:load />}
+	{tool.id === "remove-duplicates" && <RemoveDuplicates client:load />}
+	{tool.id === "convert-files" && <ConvertFile client:load />}
+	{tool.id === "combine-files" && <CombineFiles client:load />}
+	{tool.id === "fix-phone-numbers" && <CleanColumns client:load kind="phone" />}
+	{tool.id === "fix-dates" && <CleanColumns client:load kind="date" />}
+	{tool.id === "clean-text" && <CleanColumns client:load kind="text" />}
+	{tool.id === "check-gstin" && <CleanColumns client:load kind="gstin" />}
+	{tool.id === "find-pin-codes" && <CleanColumns client:load kind="pin" />}
+	{tool.id === "convert-amounts" && <CleanColumns client:load kind="amount" />}
+	{tool.id === "split-files" && <SplitFile client:load />}
+	{tool.id === "compare-files" && <CompareFiles client:load />}
+	{tool.id === "check-file" && <CheckFile client:load />}
+	{tool.id === "bank-statement" && <BankStatement client:load />}
+	{tool.id === "sales-report" && <SalesReport client:load />}
+	{tool.id === "match-layout" && <MatchLayout client:load />}
+	{tool.id === "collect-files" && <CollectFiles client:load />}
+	{tool.id === "sheet-alarm" && <SheetAlarm client:load />}
 	{related.length > 0 && (
 		<section>
 			<h2 class="mb-4">Related tools</h2>

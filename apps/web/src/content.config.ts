@@ -35,9 +35,11 @@ const tools = defineCollection({
 		/** SVG path data on a 24px grid, drawn with a 2px line. */
 		icon: z.string().min(1),
 		example: z.object({ before: example, after: example }).optional(),
+		/** Replaces “nothing is uploaded” for a tool that works another way. */
+		privacy: z.string().optional(),
 		category: z.enum(categoryIds),
 		steps: z.array(z.looseObject({ op: z.string() })).min(1),
-		tier: z.enum(["free", "paid"]),
+		tier: z.enum(["free", "premium"]),
 		seo: z.object({
 			keywords: z.array(z.string()).min(1),
 			faq: z.literal("faq.md"),

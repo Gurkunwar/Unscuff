@@ -37,7 +37,7 @@ function sample({ size, cols, row }: Table) {
 }
 
 /** 1, 2, 3… is a row number. Two files always "share" one, and it means nothing. */
-function isCounter(values: string[]) {
+export function isCounter(values: string[]) {
 	const step = Number(values[1]) - Number(values[0]);
 	return (
 		values.length > 2 &&

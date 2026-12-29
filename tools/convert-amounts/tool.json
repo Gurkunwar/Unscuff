@@ -1,0 +1,55 @@
+{
+	"id": "convert-amounts",
+	"title": "Convert amounts to lakh, crore, million or words",
+	"heading": "Convert amounts",
+	"lead": "Turn messy amounts into real numbers, lakh, crore, million or words.",
+	"problem": "Amounts are typed as text",
+	"summary": "Real numbers, lakh, crore or words",
+	"icon": "M6 3h12M6 8h12M6 13l8.500 8M6 13h3c6.667 0 6.667-10 0-10",
+	"category": "money",
+	"users": ["small-business", "accountant"],
+	"inputs": [
+		{
+			"name": "file",
+			"accept": ["csv", "xlsx", "xls", "json"]
+		}
+	],
+	"params": {
+		"cols": {
+			"type": "columns",
+			"from": "file",
+			"default": "auto"
+		},
+		"style": {
+			"enum": ["commas", "words", "lakh", "crore", "million"],
+			"default": "commas"
+		}
+	},
+	"steps": [
+		{
+			"op": "read"
+		},
+		{
+			"op": "clean",
+			"kind": "amount",
+			"on": "$cols",
+			"style": "$style"
+		},
+		{
+			"op": "write",
+			"format": "xlsx"
+		}
+	],
+	"tier": "free",
+	"seo": {
+		"keywords": [
+			"lakh to million",
+			"crore to million converter",
+			"amount in words",
+			"rupees in words for cheque",
+			"convert text to number in excel",
+			"indian comma format"
+		],
+		"faq": "faq.md"
+	}
+}

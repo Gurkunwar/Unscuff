@@ -1,19 +1,23 @@
 export const categories = {
 	files: {
 		name: "Files",
-		intro: "Merge, combine, split and convert spreadsheets.",
+		intro: "Merge, combine, convert and split spreadsheets.",
 	},
 	cleaning: {
 		name: "Cleaning",
-		intro: "Fix duplicates, phone numbers, dates and messy text.",
+		intro: "Fix duplicates, phone numbers, dates, names and PIN codes.",
 	},
 	money: {
 		name: "Money and tax",
-		intro: "Bank statements, tax numbers and amounts in words.",
+		intro: "Bank statements, GSTIN numbers and amounts in words.",
 	},
 	understand: {
 		name: "Understand",
-		intro: "Check a file for problems or compare two versions.",
+		intro: "Check a file, compare two versions or get a report.",
+	},
+	collect: {
+		name: "Collect files",
+		intro: "For files that other people send you.",
 	},
 	students: {
 		name: "Students",

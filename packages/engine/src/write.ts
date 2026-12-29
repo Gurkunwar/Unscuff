@@ -1,7 +1,7 @@
 import type { CellObject } from "xlsx";
 import { type Cell, type Table, text } from "./table.ts";
 
-export type Format = "xlsx" | "csv";
+export type Format = "xlsx" | "csv" | "json";
 
 /** A number that Excel can hold without changing it: no leading zeros, and short enough to show in full. */
 const NUMBER = /^-?(0|[1-9]\d{0,10})(\.\d+)?$/;
@@ -30,11 +30,12 @@ const EXCEL_CELLS = 2_000_000;
 const EXCEL_ROWS = 1_048_575;
 
 /** Excel if the table fits, otherwise CSV, which has no limit. */
-export const formatFor = ({ size, cols }: Table): Format =>
+export const formatFor = ({ size, cols }: Table): "xlsx" | "csv" =>
 	size <= EXCEL_ROWS && size * cols.length <= EXCEL_CELLS ? "xlsx" : "csv";
 
-export async function toExcel(table: Table): Promise<Blob> {
-	const XLSX = await import("xlsx");
+type Sheets = typeof import("xlsx");
+
+function toSheet(XLSX: Sheets, table: Table) {
 	const formats = table.cols.map((_, col) => numberFormat(table, col));
 	const widths = table.cols.map((col) => col.length);
 	const convert = (cell: Cell, col: number): CellObject | undefined => {
@@ -54,7 +55,7 @@ export async function toExcel(table: Table): Promise<Blob> {
 			});
 		data.push(cells.map(convert));
 	}
-	const sheet = {
+	return {
 		// Empty cells are left out, which the library allows and its types don’t.
 		"!data": data as CellObject[][],
 		"!ref": XLSX.utils.encode_range(
@@ -63,14 +64,88 @@ export async function toExcel(table: Table): Promise<Blob> {
 		),
 		"!cols": widths.map((width) => ({ wch: Math.min(width + 2, 50) })),
 	};
+}
+
+/** Makes names that can stand side by side: no banned characters, not too long, never the same twice. */
+export function distinct(names: string[], max: number): string[] {
+	const used = new Set<string>();
+	return names.map((name) => {
+		const base =
+			name
+				.replace(/[\\/:*?"<>|[\]]/g, " ")
+				.replace(/\s+/g, " ")
+				.replace(/^[\s'.]+|[\s'.]+$/g, "") || "Blank";
+		let next = base.slice(0, max).trim();
+		for (let n = 2; used.has(next.toLowerCase()); n++)
+			next = `${base.slice(0, max - 5).trim()} (${n})`;
+		used.add(next.toLowerCase());
+		return next;
+	});
+}
+
+export async function toExcel(table: Table): Promise<Blob> {
+	const XLSX = await import("xlsx");
 	const book = XLSX.utils.book_new();
-	XLSX.utils.book_append_sheet(book, sheet, "Merged");
+	if (!table.more)
+		XLSX.utils.book_append_sheet(book, toSheet(XLSX, table), "Data");
+	else {
+		const all = [table, ...table.more];
+		// 31 letters is Excel's own limit for the name of a sheet.
+		const names = distinct(
+			all.map(({ name }) => name),
+			31,
+		);
+		all.forEach((one, i) => {
+			XLSX.utils.book_append_sheet(book, toSheet(XLSX, one), names[i]);
+		});
+	}
 	return new Blob(
 		[XLSX.write(book, { type: "array", bookType: "xlsx", compression: true })],
 		{
 			type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
 		},
 	);
+}
+
+/** Joins lines into pieces of about a megabyte, because one giant string can be too long. */
+function pieces(count: number, line: (index: number) => string): string[] {
+	const parts: string[] = [];
+	let part = "";
+	for (let i = 0; i < count; i++) {
+		part += line(i);
+		if (part.length > 1_000_000) {
+			parts.push(part);
+			part = "";
+		}
+	}
+	return [...parts, part];
+}
+
+/** A list of records. Numbers and yes/no values keep their type; blank cells are null. */
+export function toJson(table: Table, limit = table.size): Blob {
+	const formats = table.cols.map((_, col) => numberFormat(table, col));
+	// Two columns with one name would overwrite each other.
+	const seen = new Map<string, number>();
+	const names = table.cols.map((col) => {
+		const n = (seen.get(col) ?? 0) + 1;
+		seen.set(col, n);
+		return n > 1 ? `${col} (${n})` : col;
+	});
+	const value = (cell: Cell, col: number) => {
+		if (cell == null || cell === "") return null;
+		if (typeof cell === "string") return formats[col] ? Number(cell) : cell;
+		return (cell.t === "n" && !cell.date) || cell.t === "b"
+			? cell.v
+			: text(cell);
+	};
+	const parts = pieces(limit, (i) => {
+		const cells = table.row(i);
+		const record = Object.fromEntries(
+			names.map((name, col) => [name, value(cells[col], col)]),
+		);
+		return `${i ? ",\n" : ""}  ${JSON.stringify(record)}`;
+	});
+	return new Blob(["[\n", ...parts, "\n]\n"], { type: "application/json" });
 }
 
 export function toCsv(table: Table): Blob {
@@ -81,14 +156,12 @@ export function toCsv(table: Table): Blob {
 			)
 			.join(",")}\r\n`;
 	// The mark at the start tells Excel the file is UTF-8, so ₹ and Hindi show properly.
-	const parts: string[] = [`\uFEFF${line(table.cols)}`];
-	let part = "";
-	for (let i = 0; i < table.size; i++) {
-		part += line(table.row(i).map(text));
-		if (part.length > 1_000_000) {
-			parts.push(part);
-			part = "";
-		}
-	}
-	return new Blob([...parts, part], { type: "text/csv" });
+	const rows = pieces(table.size, (i) => {
+		const cells = table.row(i);
+		// By column, so a row that is shorter than the headings still gets all its commas.
+		return line(table.cols.map((_, col) => text(cells[col])));
+	});
+	return new Blob([`\uFEFF${line(table.cols)}`, ...rows], {
+		type: "text/csv",
+	});
 }

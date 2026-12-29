@@ -1,0 +1,54 @@
+{
+	"id": "clean-text",
+	"title": "Remove extra spaces and fix capitals in Excel or CSV",
+	"heading": "Tidy text",
+	"lead": "Stray spaces gone and names written the same way, in every column you pick.",
+	"problem": "Names have stray spaces and capitals",
+	"summary": "Remove extra spaces, fix capitals",
+	"icon": "M4 7V4h16v3M9 20h6M12 4v16",
+	"category": "cleaning",
+	"users": ["small-business", "accountant"],
+	"inputs": [
+		{
+			"name": "file",
+			"accept": ["csv", "xlsx", "xls", "json"]
+		}
+	],
+	"params": {
+		"cols": {
+			"type": "columns",
+			"from": "file",
+			"default": "auto"
+		},
+		"style": {
+			"enum": ["title", "upper", "keep"],
+			"default": "title"
+		}
+	},
+	"steps": [
+		{
+			"op": "read"
+		},
+		{
+			"op": "clean",
+			"kind": "text",
+			"on": "$cols",
+			"style": "$style"
+		},
+		{
+			"op": "write",
+			"format": "xlsx"
+		}
+	],
+	"tier": "free",
+	"seo": {
+		"keywords": [
+			"remove extra spaces in excel",
+			"change uppercase to proper case",
+			"trim cells",
+			"fix capital letters in names",
+			"remove hidden characters"
+		],
+		"faq": "faq.md"
+	}
+}

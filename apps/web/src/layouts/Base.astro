@@ -1,20 +1,22 @@
 ---
 import "@fontsource-variable/figtree/wght.css";
-import { getCollection } from "astro:content";
 import font from "@fontsource-variable/figtree/files/figtree-latin-wght-normal.woff2?url";
 import { categories, categoryIds } from "../categories";
 import ToolFinder from "../components/ToolFinder.astro";
 import "../styles/global.css";
+import { liveTools } from "../tools";
 
 interface Props {
 	title: string;
 	description: string;
 	/** The home page has its own, bigger search. */
 	finder?: boolean;
+	/** Other places this page may talk to. Tool pages have none. */
+	connect?: string;
 }
 
-const { title, description, finder = true } = Astro.props;
-const tools = await getCollection("tools");
+const { title, description, finder = true, connect = "" } = Astro.props;
+const tools = await liveTools();
 const live = categoryIds.filter((id) =>
 	tools.some((tool) => tool.data.category === id),
 );
@@ -28,6 +30,8 @@ const live = categoryIds.filter((id) =>
 		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 		<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 		<link rel="preload" as="font" type="font/woff2" href={font} crossorigin />
+		{/* The browser itself stops a page from sending a file anywhere else. The worker gets the same rule from _headers. */}
+		{import.meta.env.PROD && <meta http-equiv="Content-Security-Policy" content={`default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' ${connect}; form-action 'self'; base-uri 'none'; object-src 'none'`} />}
 		<title>{title}</title>
 		<meta name="description" content={description} />
 		<!-- Remove when the first tools work (M1). -->
@@ -53,7 +57,7 @@ const live = categoryIds.filter((id) =>
 		<footer class="border-t border-border">
 			<p class="mx-auto flex w-full max-w-[1200px] flex-wrap justify-between gap-x-8 gap-y-1 px-4 py-6 text-sm text-muted-foreground md:px-8">
 				<span class="font-medium text-foreground">Messy file in. Clean file out.</span>
-				<span>Every tool runs inside your browser</span>
+				<span>We never receive your files</span>
 			</p>
 		</footer>
 	</body>

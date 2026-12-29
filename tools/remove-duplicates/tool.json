@@ -1,0 +1,66 @@
+{
+	"id": "remove-duplicates",
+	"title": "Remove duplicate rows from Excel or CSV",
+	"heading": "Remove duplicates",
+	"lead": "Drop in a list. We find the repeats, you choose which copy stays.",
+	"problem": "The same person is there twice",
+	"summary": "Take out rows that repeat",
+	"icon": "M10 8h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2V10a2 2 0 0 1 2-2zM4 16a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2M12.5 12.5l5 5M17.5 12.5l-5 5",
+	"example": {
+		"before": [
+			["Student", "Phone"],
+			["Asha Rani", "9876500001"],
+			["Ravi Kumar", "9876500002"],
+			["asha rani", "+91 98765 00001"]
+		],
+		"after": [
+			["Student", "Phone"],
+			["Asha Rani", "9876500001"],
+			["Ravi Kumar", "9876500002"]
+		]
+	},
+	"category": "cleaning",
+	"users": ["small-business", "hr", "coaching"],
+	"inputs": [
+		{
+			"name": "file",
+			"accept": ["csv", "xlsx", "xls", "json"]
+		}
+	],
+	"params": {
+		"cols": {
+			"type": "columns",
+			"from": "file",
+			"default": "auto"
+		},
+		"keep": {
+			"enum": ["first", "last"],
+			"default": "first"
+		}
+	},
+	"steps": [
+		{
+			"op": "read"
+		},
+		{
+			"op": "dedupe",
+			"on": "$cols",
+			"keep": "$keep"
+		},
+		{
+			"op": "write",
+			"format": "xlsx"
+		}
+	],
+	"tier": "free",
+	"seo": {
+		"keywords": [
+			"remove duplicates in excel online",
+			"delete repeated rows",
+			"find duplicate phone numbers",
+			"duplicate entries in csv",
+			"same name twice"
+		],
+		"faq": "faq.md"
+	}
+}

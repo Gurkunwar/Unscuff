@@ -1,5 +1,5 @@
 ---
-import { getCollection } from "astro:content";
+import { liveTools } from "../tools";
 import SearchBox from "./SearchBox.astro";
 import ToolIcon from "./ToolIcon.astro";
 
@@ -11,7 +11,7 @@ interface Props {
 
 const { label = "Find a tool", large = false } = Astro.props;
 // ponytail: every page carries the whole tool list (a few KB gzipped at 60 tools); fetch it on focus if that hurts
-const tools = await getCollection("tools");
+const tools = await liveTools();
 ---
 
 <div data-finder class="group relative z-10 min-w-0">

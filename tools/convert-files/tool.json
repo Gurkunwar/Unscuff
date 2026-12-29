@@ -1,0 +1,51 @@
+{
+	"id": "convert-files",
+	"title": "Convert Excel, CSV and JSON files",
+	"heading": "Convert a file",
+	"lead": "Excel, CSV and JSON, in any direction. Codes, dates and long numbers stay as they are.",
+	"problem": "It’s in the wrong format",
+	"summary": "Switch between Excel, CSV and JSON",
+	"icon": "M8 3 4 7l4 4M4 7h16M16 21l4-4-4-4M20 17H4",
+	"example": {
+		"before": [
+			["orders.json"],
+			["{\"id\": 2041, \"city\": \"Pune\"}"],
+			["{\"id\": 2042, \"city\": \"Jaipur\"}"]
+		],
+		"after": [["id", "city"], ["2041", "Pune"], ["2042", "Jaipur"]]
+	},
+	"category": "files",
+	"users": ["small-business", "student", "developer"],
+	"inputs": [
+		{
+			"name": "file",
+			"accept": ["csv", "xlsx", "xls", "json"]
+		}
+	],
+	"params": {
+		"format": {
+			"enum": ["xlsx", "csv", "json"],
+			"default": "auto"
+		}
+	},
+	"steps": [
+		{
+			"op": "read"
+		},
+		{
+			"op": "write",
+			"format": "$format"
+		}
+	],
+	"tier": "free",
+	"seo": {
+		"keywords": [
+			"excel to csv",
+			"csv to excel",
+			"json to excel",
+			"xls to xlsx",
+			"convert json to csv"
+		],
+		"faq": "faq.md"
+	}
+}

@@ -10,7 +10,12 @@ export default defineConfig({
 		// The engine's worker loads the Excel library only when it needs it.
 		worker: { format: "es" },
 		optimizeDeps: {
-			include: ["@unscuff/engine > papaparse", "@unscuff/engine > xlsx"],
+			include: [
+				"@unscuff/engine > papaparse",
+				"@unscuff/engine > xlsx",
+				"@unscuff/engine > fflate",
+				"@unscuff/engine > pdfjs-dist/legacy/build/pdf.mjs",
+			],
 		},
 	},
 });

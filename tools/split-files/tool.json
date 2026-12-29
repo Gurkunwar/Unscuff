@@ -1,0 +1,57 @@
+{
+	"id": "split-files",
+	"title": "Split an Excel or CSV file into parts",
+	"heading": "Split a big file",
+	"lead": "One sheet or file for each city, branch or client, or cut it every so many rows.",
+	"problem": "This file is too big",
+	"summary": "By a column, or every so many rows",
+	"icon": "M16 3h5v5M8 3H3v5M12 22v-8.300a4 4 0 0 0-1.172-2.872L3 3M15 9l6-6",
+	"category": "files",
+	"users": ["small-business", "accountant"],
+	"inputs": [
+		{
+			"name": "file",
+			"accept": ["csv", "xlsx", "xls", "json"]
+		}
+	],
+	"params": {
+		"col": {
+			"type": "column",
+			"from": "file",
+			"default": "auto"
+		},
+		"rows": {
+			"type": "number",
+			"default": 1000
+		},
+		"as": {
+			"enum": ["sheets", "files"],
+			"default": "sheets"
+		}
+	},
+	"steps": [
+		{
+			"op": "read"
+		},
+		{
+			"op": "split",
+			"on": "$col",
+			"rows": "$rows"
+		},
+		{
+			"op": "write",
+			"format": "$as"
+		}
+	],
+	"tier": "free",
+	"seo": {
+		"keywords": [
+			"split excel file into multiple files",
+			"split csv by rows",
+			"separate sheets by column value",
+			"divide large csv",
+			"one sheet per city"
+		],
+		"faq": "faq.md"
+	}
+}

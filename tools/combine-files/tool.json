@@ -1,0 +1,65 @@
+{
+	"id": "combine-files",
+	"title": "Combine many Excel or CSV files into one",
+	"heading": "Combine files",
+	"lead": "Add your monthly files and get one sheet. We line up the columns, even in a different order.",
+	"problem": "It’s spread over many files",
+	"summary": "Stack many files or sheets into one",
+	"icon": "m12 2 10 5-10 5L2 7zM2 12l10 5 10-5M2 17l10 5 10-5",
+	"example": {
+		"before": [["Bill no", "Amount"], ["B-101", "2,450"], ["B-102", "1,680"]],
+		"after": [
+			["File", "Bill no", "Amount"],
+			["October", "B-101", "2,450"],
+			["October", "B-102", "1,680"],
+			["November", "B-104", "540"]
+		]
+	},
+	"category": "files",
+	"users": ["small-business", "accountant"],
+	"inputs": [
+		{
+			"name": "files",
+			"accept": ["csv", "xlsx", "xls", "json"],
+			"many": true
+		}
+	],
+	"params": {
+		"same": {
+			"type": "column-map",
+			"default": {}
+		},
+		"named": {
+			"type": "boolean",
+			"default": true
+		}
+	},
+	"steps": [
+		{
+			"op": "read"
+		},
+		{
+			"op": "map",
+			"same": "$same"
+		},
+		{
+			"op": "union",
+			"source": "$named"
+		},
+		{
+			"op": "write",
+			"format": "xlsx"
+		}
+	],
+	"tier": "free",
+	"seo": {
+		"keywords": [
+			"combine excel files into one",
+			"append csv files",
+			"merge multiple excel sheets into one",
+			"stack monthly reports",
+			"join all tabs of a workbook"
+		],
+		"faq": "faq.md"
+	}
+}

@@ -2,8 +2,26 @@ import type { Ops } from "./ops.ts";
 import { EngineError } from "./table.ts";
 import type { Reply, Request } from "./worker.ts";
 
+export type { KindName } from "./clean.ts";
+export type { Keep } from "./dedupe.ts";
+export type { Change } from "./diff.ts";
 export type { How, Pair } from "./join.ts";
-export type { FileInfo, JoinInfo, TableInfo } from "./ops.ts";
+export type { ColumnKind } from "./kinds.ts";
+export type {
+	CleanInfo,
+	CombineInfo,
+	DedupeInfo,
+	DiffInfo,
+	FileInfo,
+	JoinInfo,
+	ProfileInfo,
+	ReportInfo,
+	SplitInfo,
+	StatementInfo,
+	TableInfo,
+} from "./ops.ts";
+export type { Role, Roles } from "./report.ts";
+export type { Fault, Problem, Rule, Rules } from "./validate.ts";
 export type { Format } from "./write.ts";
 export { EngineError };
 export type Engine = Ops & { close(): void };
@@ -37,20 +55,19 @@ export function createEngine(): Engine {
 		waiting.clear();
 	};
 
-	const call =
-		(op: Request["op"]) =>
-		(...args: unknown[]) =>
-			new Promise<never>((resolve, reject) => {
-				const id = ++last;
-				waiting.set(id, { resolve, reject });
-				worker.postMessage({ id, op, args } satisfies Request);
-			});
-	return {
-		read: call("read"),
-		match: call("match"),
-		join: call("join"),
-		write: call("write"),
-		drop: call("drop"),
-		close: () => worker.terminate(),
-	};
+	const call = (op: Request["op"], args: unknown[]) =>
+		new Promise<never>((resolve, reject) => {
+			const id = ++last;
+			waiting.set(id, { resolve, reject });
+			worker.postMessage({ id, op, args } satisfies Request);
+		});
+	// Every op in ops.ts can be called from here by its name.
+	return new Proxy({} as Engine, {
+		get(_, name: string) {
+			if (name === "close") return () => worker.terminate();
+			// Lets an engine be returned from an async function.
+			if (name === "then") return undefined;
+			return (...args: unknown[]) => call(name as Request["op"], args);
+		},
+	});
 }
