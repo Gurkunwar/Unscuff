@@ -65,7 +65,7 @@ const facts = [
 		)}
 		<div class="stage rounded-xl p-3 md:p-11">
 			{problems.map(({ id, data }, i) => (
-				<article data-problem={id} hidden={i > 0} class="grid gap-6 rounded-lg bg-card p-5 shadow-float md:p-8 lg:min-h-84 lg:grid-cols-[minmax(0,5fr)_minmax(0,8fr)] lg:gap-10 [[hidden]]:hidden">
+				<article data-problem={id} hidden={i > 0} class="grid gap-6 paper rounded-lg bg-card p-5 shadow-float md:p-8 lg:min-h-84 lg:grid-cols-[minmax(0,5fr)_minmax(0,8fr)] lg:gap-10 [[hidden]]:hidden">
 					<div class="flex flex-col items-start gap-3">
 						<ToolIcon path={data.icon} />
 						<h2 class="mt-1">{data.problem}</h2>

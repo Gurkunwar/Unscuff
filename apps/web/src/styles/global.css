@@ -1,32 +1,47 @@
 @import "tailwindcss";
 
-/* A clean sheet: grey canvas, white cards, one bright green.
-   Black is anything you press. Green marks data that matched or changed. */
+/* Light unless this person chose dark. */
+@custom-variant dark (&:where([data-theme="dark"] *));
+
+/* A clean sheet of paper: off-white canvas, white cards, one bright green. At night the paper is black and
+   the ink is white. What you press is in ink. Green marks data that matched or changed. */
 :root {
 	color-scheme: light;
 
-	--stage: #3ddc84;
-	--stage-line: #33cb77;
-	--green: #08773f;
-	--match: #d6f8e3;
-	--match-strong: #97eab7;
-	--press: #2c352f;
+	--stage: light-dark(#3ddc84, #14683c);
+	--stage-line: light-dark(#33cb77, #1c7846);
+	--green: light-dark(#08773f, #5fe39b);
+	--match: light-dark(#d6f8e3, #173f2a);
+	--match-strong: light-dark(#97eab7, #23693f);
+	--press: light-dark(#2c352f, #cdd3cc);
+	/* The wet edge while the theme changes. */
+	--ink: light-dark(#fff, #000);
 
-	--background: #f4f5f3;
-	--foreground: #101512;
-	--primary: #101512;
-	--primary-foreground: #fff;
-	--secondary: #eceeea;
-	--secondary-foreground: #101512;
-	--muted: #eceeea;
-	--muted-foreground: #58605b;
-	--accent: #eceeea;
-	--accent-foreground: #101512;
-	--card: #fff;
-	--card-foreground: #101512;
-	--border: #dfe2dd;
-	--input: #7c857f;
-	--ring: #101512;
+	/* A slight grain, one small picture for both themes. */
+	--paper: url("./paper.png") 0 0 / 256px;
+
+	--background: light-dark(#f4f1e8, #171613);
+	--foreground: light-dark(#101512, #eceee8);
+	--primary: light-dark(#101512, #eceee8);
+	--primary-foreground: light-dark(#fff, #101512);
+	--secondary: light-dark(#eae6d9, #2d2c27);
+	--secondary-foreground: var(--foreground);
+	--muted: var(--secondary);
+	--muted-foreground: light-dark(#585c54, #aba99f);
+	--accent: var(--secondary);
+	--accent-foreground: var(--foreground);
+	--card: light-dark(#fdfbf5, #21201c);
+	--card-foreground: var(--foreground);
+	--border: light-dark(#ddd8ca, #37352f);
+	--thumb: light-dark(#fdfbf5, #494740);
+	--input: light-dark(#7d7f75, #807e74);
+	--ring: var(--foreground);
+	--shadow: light-dark(rgb(16 21 18 / 0.12), rgb(0 0 0 / 0.5));
+	--shadow-deep: light-dark(rgb(16 21 18 / 0.28), rgb(0 0 0 / 0.65));
+}
+
+:root[data-theme="dark"] {
+	color-scheme: dark;
 }
 
 @theme inline {
@@ -49,6 +64,7 @@
 	--color-card-foreground: var(--card-foreground);
 	--color-border: var(--border);
 	--color-input: var(--input);
+	--color-thumb: var(--thumb);
 	--color-ring: var(--ring);
 	/* Controls, cards, the stage. */
 	--radius-sm: 0.5rem;
@@ -58,10 +74,9 @@
 	--text-hero: clamp(2.375rem, 6vw, 4.5rem);
 	--text-sm: 0.9375rem;
 	--text-sm--line-height: 1.45;
-	--shadow-card:
-		0 1px 2px rgb(16 21 18 / 0.05), 0 8px 24px -12px rgb(16 21 18 / 0.12);
+	--shadow-card: 0 1px 2px rgb(16 21 18 / 0.05), 0 8px 24px -12px var(--shadow);
 	--shadow-float:
-		0 2px 4px rgb(16 21 18 / 0.06), 0 24px 48px -16px rgb(16 21 18 / 0.28);
+		0 2px 4px rgb(16 21 18 / 0.06), 0 24px 48px -16px var(--shadow-deep);
 	--font-sans: "Figtree Variable", system-ui, sans-serif;
 }
 
@@ -77,6 +92,7 @@
 	}
 
 	body {
+		background: var(--paper);
 		@apply bg-background font-sans text-[1.0625rem] leading-normal text-foreground antialiased;
 	}
 
@@ -114,6 +130,12 @@
 
 /* Shared pieces. Pages use these names instead of writing the same classes again. */
 @layer components {
+	/* The paper grain, under whatever sits on it. */
+	.paper,
+	.card {
+		background: var(--paper);
+	}
+
 	.lead {
 		@apply max-w-[56ch] text-lg text-pretty text-muted-foreground;
 	}
@@ -152,7 +174,7 @@
 	.segments::before {
 		content: "";
 		grid-area: 1 / 1;
-		@apply rounded-sm bg-card shadow-card;
+		@apply rounded-sm bg-thumb shadow-card;
 	}
 	.segments:has(label:nth-of-type(2) :checked)::before {
 		transform: translateX(100%);
@@ -180,6 +202,7 @@
 	/* The green stage is ruled like an empty sheet. */
 	.stage {
 		background:
+			var(--paper),
 			linear-gradient(var(--stage-line) 1px, transparent 1px) 0 -1px / 100% 44px,
 			linear-gradient(90deg, var(--stage-line) 1px, transparent 1px) -1px 0 /
 			132px 100%,
@@ -229,6 +252,20 @@
 	::view-transition-group(*) {
 		animation-duration: 320ms;
 		animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+	}
+
+	/* The theme change is one picture of the whole page, cut to the shape of the ink (theme.ts). */
+	[data-ink] * {
+		view-transition-name: none;
+	}
+	[data-ink]::view-transition {
+		background: var(--ink);
+		pointer-events: none;
+	}
+	[data-ink]::view-transition-old(root),
+	[data-ink]::view-transition-new(root) {
+		animation: none;
+		mix-blend-mode: normal;
 	}
 
 	.join-draw {
