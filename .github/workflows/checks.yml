@@ -1,0 +1,41 @@
+# Runs on every push. A red cross next to a commit means one of these steps failed.
+name: Checks
+on: push
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 25
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Code style
+        run: pnpm check
+      - name: Tests of the engine, the API and the design rules
+        run: pnpm test
+      - name: Types and build
+        run: pnpm build
+      - name: The browser the tools are tested in
+        run: pnpm --filter @unscuff/web exec playwright install --with-deps --only-shell chromium
+      - name: Every tool on its messy files, in a real browser
+        run: pnpm e2e
+      - name: Keep the report when something failed
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: browser-report
+          path: apps/web/playwright-report
+          retention-days: 7
+          if-no-files-found: ignore

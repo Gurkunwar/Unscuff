@@ -1,0 +1,10 @@
+# Data
+Order,Customer,PIN,District,State,PIN check
+D-1,Gupta Stores,141001,Ludhiana,Punjab,
+D-2,Meera Traders,302001,Jaipur,Rajasthan,
+D-3,Sai Provision,411001,Pune,Maharashtra,
+D-4,Lakshmi Textiles,682001,Ernakulam,Kerala,
+D-5,Khan Hardware,452001,Indore,Madhya Pradesh,
+D-6,Wrong one,999999,,,Not in the India Post list
+D-7,Too short,41100,,,Needs 6 digits
+D-8,Blank,,,,

@@ -1,0 +1,19 @@
+# Columns
+Column,Holds,Filled,Blank,Different,Lowest,Highest
+Invoice,Text,25,0,24,,
+City,Text,25,0,4,,
+Phone,Phone numbers,24,1,23,,
+Amount,Numbers,25,0,24,900,"2,45,000"
+Date,Dates,25,0,24,01/01/2027,24/01/2027
+
+# To fix
+What we found,Why it matters,Column,How many
+Date is written 2 different ways,One way makes sorting and matching work.,Date,25
+1 row is a repeat,Everything in it is the same as another row.,,1
+1 row repeats a value in Invoice,Nearly every other one is different. For example “INV-505”.,Invoice,1
+City spells the same value differently,"For example “Pune”, “PUNE”.",City,1
+1 row with nothing in Phone,The other 24 have a value.,Phone,1
+1 row in Phone doesn’t fit,"The column holds phone numbers, but we found “98765”.",Phone,1
+1 row repeats a value in Phone,Nearly every other one is different. For example “9876543238”.,Phone,1
+1 row in Amount doesn’t fit,"The column holds numbers, but we found “pending”.",Amount,1
+1 row in Amount is far from the rest,"Most are between 1,040 and 1,495, but one is 2,45,000.",Amount,1

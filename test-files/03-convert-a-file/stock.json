@@ -1,0 +1,26 @@
+[
+  {
+    "Item code": "0012",
+    "Item": "Notebook, ruled",
+    "Price": 45,
+    "In stock": 120
+  },
+  {
+    "Item code": "0013",
+    "Item": "Scale 12\"",
+    "Price": 15,
+    "In stock": 60
+  },
+  {
+    "Item code": "0014",
+    "Item": "पेन (नीला)",
+    "Price": 10,
+    "In stock": 500
+  },
+  {
+    "Item code": "0015",
+    "Item": "Glue stick",
+    "Price": 35,
+    "In stock": null
+  }
+]

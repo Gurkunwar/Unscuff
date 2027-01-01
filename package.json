@@ -5,6 +5,7 @@
 	"main": "index.js",
 	"scripts": {
 		"test": "pnpm -r test",
+		"e2e": "pnpm --filter @unscuff/web e2e",
 		"dev": "pnpm --filter @unscuff/web dev",
 		"build": "pnpm -r build",
 		"check": "biome check .",

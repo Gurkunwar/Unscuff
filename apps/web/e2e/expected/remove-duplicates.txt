@@ -1,0 +1,8 @@
+# Data
+S.No,Student,Phone,Batch
+1,Asha Rani,9876500001,Morning
+2,Ravi Kumar,9876500002,Evening
+4,Meena Joshi,9876500003,Morning
+5,Ravi K.,09876500002,Evening
+6,Dev Singh,9876500004,Evening
+8,Farah Ali,9876500005,Morning

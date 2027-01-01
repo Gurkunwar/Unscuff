@@ -1,0 +1,11 @@
+Invoice,Customer code,Item,Amount
+INV-301,C-101,Basmati rice 25 kg,2450
+INV-302,c-102,Toor dal 10 kg,1680
+INV-303, C-103 ,Mustard oil 5 L,890
+INV-304,C-101,Sugar 50 kg,2250
+INV-305,C-105,Atta 10 kg,460
+INV-306,C-199,Tea 1 kg,540
+INV-307,C-107,Salt 20 kg,380
+INV-308,,Soap box,1200
+INV-309,C-108,Poha 5 kg,310
+INV-310,C-102,Jaggery 10 kg,720

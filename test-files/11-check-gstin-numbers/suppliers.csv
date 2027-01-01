@@ -1,0 +1,8 @@
+Supplier,GSTIN
+Gupta Stores,03AAAAA1111A1Z6
+Meera Traders,08bbbbb2222b1zh
+Sai Provision,27 CCCCC3333C 1Z2
+One letter wrong,03AAABA1111A1Z6
+"Letter O, not zero",O3AAAAA1111A1Z6
+Too short,08BBBBB2222B
+No number,

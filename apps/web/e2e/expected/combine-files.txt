@@ -1,0 +1,11 @@
+# Data
+File,Student,Phone,Fee paid,Student name,Remarks
+january,Asha Rani,9876500000,4500,,
+january,Ravi Kumar,9876500001,4500,,
+january,Meena Joshi,9876500002,4500,,
+february,,9876500100,4750,Ravi Kumar,
+february,,9876500101,4750,Meena Joshi,
+february,,9876500102,4750,Dev Singh,
+february,,9876500103,4750,Farah Ali,
+march,Dev Singh,9876500003,4750,,Late fee waived
+march,Farah Ali,9876500004,4750,,

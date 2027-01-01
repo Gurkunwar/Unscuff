@@ -1,0 +1,5 @@
+﻿Item code,Item,Price,In stock
+0012,"Notebook, ruled",45,120
+0013,"Scale 12""",15,60
+0014,पेन (नीला),10,500
+0015,Glue stick,35,

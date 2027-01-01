@@ -1,0 +1,6 @@
+# Data
+Change,Item code,Item,Price,What changed
+Changed,A-1,Basmati rice 25 kg,2600,Price: 2450 → 2600
+Changed,A-5,Chakki atta 10 kg,460,Item: Atta 10 kg → Chakki atta 10 kg
+Added,A-6,Tea 1 kg,540,
+Removed,A-4,Sugar 50 kg,2250,

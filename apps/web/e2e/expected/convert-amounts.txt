@@ -1,0 +1,9 @@
+# Data
+Head,Amount,Amount check
+Rent,"1,20,000",
+Salaries,"4,50,000",
+Machine,"1,20,00,000",
+Travel,"18,500",
+Refund,"-2,500",
+Stationery,940,
+Not decided,TBD,Not an amount

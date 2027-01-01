@@ -1,0 +1,49 @@
+# Summary
+Figure,Value
+Sales,"69,950"
+Orders,55
+Average order,"1,271.82"
+Cancelled or returned orders,5
+Value of those,"5,200"
+Rows without an amount,0
+
+# Months
+Month,Sales,Orders,Units
+Jan 2027,"22,650",18,35
+Feb 2027,"23,900",19,38
+Mar 2027,"23,400",18,37
+
+# Products
+Product,Sales,Orders,Units
+Wooden bowl,"18,400",14,29
+Blue mug,"17,350",14,27
+Tea set,"17,200",14,28
+Steel plate,"17,000",13,26
+
+# Places
+Place,Sales,Orders,Units
+Kolkata,"14,650",11,21
+Surat,"14,500",11,23
+Pune,"13,750",11,23
+Jaipur,"13,600",11,22
+Ludhiana,"13,450",11,21
+
+# Customers
+Customer,Sales,Orders,Units
+buyer3@example.com,"6,200",4,7
+buyer8@example.com,"5,750",4,9
+buyer2@example.com,"5,300",4,9
+buyer0@example.com,"5,150",4,7
+buyer7@example.com,"4,850",4,8
+buyer6@example.com,"4,650",3,6
+buyer9@example.com,"4,200",3,6
+buyer11@example.com,"3,900",3,6
+buyer5@example.com,"3,900",3,6
+buyer4@example.com,"3,800",4,8
+buyer12@example.com,"3,750",3,6
+buyer13@example.com,"3,600",3,6
+buyer14@example.com,"3,400",2,4
+buyer15@example.com,"3,300",3,6
+buyer1@example.com,"3,150",3,7
+buyer16@example.com,"3,150",3,6
+buyer10@example.com,"1,900",2,3

@@ -1,0 +1,9 @@
+Order,Customer,PIN
+D-1,Gupta Stores,141001
+D-2,Meera Traders,302 001
+D-3,Sai Provision,411001
+D-4,Lakshmi Textiles,682001
+D-5,Khan Hardware,452001
+D-6,Wrong one,999999
+D-7,Too short,41100
+D-8,Blank,

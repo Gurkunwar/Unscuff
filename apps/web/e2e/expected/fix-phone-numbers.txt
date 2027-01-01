@@ -1,0 +1,12 @@
+# Data
+Name,Mobile,Phone check
+Asha Rani,+91 98765 00001,
+Ravi Kumar,+91 98765 00002,
+Meena Joshi,+91 98765 00003,
+Dev Singh,+91 98765 00004,
+Farah Ali,+91 98765 00005,
+Gupta Stores,98765 00006 / 98765 00007,Two numbers in one cell
+Anand Mart,98765,Too short
+Bose Sweets,1234567890,Not a mobile number
+Khan Hardware,,
+Sai Provision,+91 98765 00010,

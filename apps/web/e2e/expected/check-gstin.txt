@@ -1,0 +1,9 @@
+# Data
+Supplier,GSTIN,State,GSTIN check
+Gupta Stores,03AAAAA1111A1Z6,Punjab,
+Meera Traders,08BBBBB2222B1ZH,Rajasthan,
+Sai Provision,27CCCCC3333C1Z2,Maharashtra,
+One letter wrong,03AAABA1111A1Z6,,Typo in one of the characters
+"Letter O, not zero",O3AAAAA1111A1Z6,,Typo? Perhaps 03AAAAA1111A1Z6
+Too short,08BBBBB2222B,,"Has 12 characters, needs 15"
+No number,,,
