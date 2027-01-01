@@ -489,6 +489,27 @@ export function SheetCard({
 	);
 }
 
+/** What to do, in order, side by side at the bottom of a card. */
+export const Steps = ({
+	steps,
+}: {
+	steps: [title: string, detail: string][];
+}) => (
+	<ol className="grid border-t border-border md:grid-cols-3">
+		{steps.map(([title, detail], i) => (
+			<li
+				key={title}
+				className="border-border p-4 not-last:border-b md:p-6 md:not-last:border-r md:not-last:border-b-0"
+			>
+				<h3 className="font-medium">
+					{i + 1}. {title}
+				</h3>
+				<p className="text-sm text-pretty text-muted-foreground">{detail}</p>
+			</li>
+		))}
+	</ol>
+);
+
 /** The step between the files and the result: what we worked out. */
 export function Finding({
 	ref,

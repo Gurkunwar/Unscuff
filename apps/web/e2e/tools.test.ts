@@ -14,7 +14,7 @@ const test = base.extend<{ quiet: undefined }>({
 	quiet: [
 		async ({ context, baseURL }, use) => {
 			const wrong: string[] = [];
-			const ours = [baseURL, "http://localhost:8787"];
+			const ours = [baseURL, "http://localhost:8788"];
 			context.on("weberror", (error) => wrong.push(error.error().message));
 			context.on("console", (message) => {
 				// 401 is how the API says that nobody is signed in yet.
@@ -140,7 +140,10 @@ test("an upload link stops a bad file and takes a good one", async ({
 	page,
 }) => {
 	await open(page, "/tools/collect-files/");
+	const guide = page.getByText("You set the rules, they send the file");
+	await expect(guide).toBeVisible();
 	await add(page, 0, "18-checked-upload-link/good-file.csv");
+	await expect(guide).toHaveCount(0);
 	const connect = page.getByRole("button", { name: "Connect Google Drive" });
 	await connect.click();
 	await expect(page.getByLabel("Your name or business")).toBeFocused();

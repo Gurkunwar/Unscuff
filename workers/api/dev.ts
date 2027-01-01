@@ -10,7 +10,7 @@ import type { ReadableStream } from "node:stream/web";
 import worker from "./src/index.ts";
 import { database, PretendGoogle } from "./src/pretend.ts";
 
-const port = 8787;
+const port = Number(process.env.PORT || 8787);
 const here = `http://localhost:${port}`;
 const folder = new URL(".dev/drive/", import.meta.url);
 mkdirSync(folder, { recursive: true });
@@ -26,10 +26,10 @@ const env = {
 	DB: database(
 		real ? new URL(".dev/db.sqlite", import.meta.url).pathname : undefined,
 	),
-	SITE: process.env.SITE ?? "http://localhost:4321",
-	KEY: process.env.KEY ?? "only-for-this-computer",
-	GOOGLE_CLIENT_ID: process.env.GOOGLE_CLIENT_ID ?? "pretend",
-	GOOGLE_CLIENT_SECRET: process.env.GOOGLE_CLIENT_SECRET ?? "pretend",
+	SITE: process.env.SITE || "http://localhost:4321",
+	KEY: process.env.KEY || "only-for-this-computer",
+	GOOGLE_CLIENT_ID: process.env.GOOGLE_CLIENT_ID || "pretend",
+	GOOGLE_CLIENT_SECRET: process.env.GOOGLE_CLIENT_SECRET || "pretend",
 	GOOGLE: real ? undefined : google.base,
 };
 

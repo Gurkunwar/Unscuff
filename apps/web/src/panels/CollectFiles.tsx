@@ -16,6 +16,7 @@ import {
 	SampleOffer,
 	Select,
 	Stage,
+	Steps,
 	useEngine,
 } from "./bench";
 import { faultNames } from "./send-words";
@@ -554,12 +555,35 @@ export default function CollectFiles() {
 					</ul>
 				</section>
 			)}
+			{links.length === 0 && (
+				<section className="card mb-3 min-w-0 md:mb-6" aria-labelledby="how">
+					<h2 id="how" className="p-4 md:px-6">
+						You set the rules, they send the file
+					</h2>
+					<Steps
+						steps={[
+							[
+								"Show us one good file",
+								"Its columns become your rules, like “Joined must be a date”.",
+							],
+							[
+								"Share your link",
+								"Send it to anyone who owes you a file, on WhatsApp or by email.",
+							],
+							[
+								"Good files reach your Drive",
+								"Senders see what to fix, row by row, before they can send.",
+							],
+						]}
+					/>
+				</section>
+			)}
 			<DropCard
 				name="good"
-				title={links.length ? "New link" : "First, show us one good file"}
+				title={links.length ? "New link" : "One good file"}
 				note={
 					note ||
-					"We turn its columns into your rules, then you get a link to share. This file stays on your device."
+					"This file stays on your device. You can change the rules next."
 				}
 				busy={busy}
 				large={links.length === 0}

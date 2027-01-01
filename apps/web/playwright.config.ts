@@ -1,7 +1,8 @@
 import { defineConfig } from "@playwright/test";
 
 const site = "http://localhost:4388";
-const api = "http://localhost:8787";
+/** Not the port of `pnpm dev`, so both can run at once. */
+const api = "http://localhost:8788";
 
 /** Opens the built site in Chrome, next to the upload link API with its pretend Google. */
 export default defineConfig({
@@ -22,8 +23,8 @@ export default defineConfig({
 		},
 		{
 			command: "node ../../workers/api/dev.ts",
-			port: 8787,
-			env: { SITE: site },
+			port: 8788,
+			env: { SITE: site, PORT: "8788" },
 		},
 	],
 });

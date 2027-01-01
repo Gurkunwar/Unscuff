@@ -15,15 +15,37 @@ It uses a pretend Google. Files that senders send land in `workers/api/.dev/driv
 
 ## Try it with your own Google Drive
 
-1. In Google Cloud Console, make a project and turn on the Google Drive API.
-2. Set up the consent screen for external users, with the scopes `openid`, `email` and `drive.file`.
-3. Create an OAuth client of the type "Web application" with the redirect address
-   `http://localhost:8787/auth/callback`.
-4. Put `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` and a long random `KEY` in `workers/api/.env`
-   (git ignores it), and start it as above.
+Free, and no card needed for this. Use a personal Google account: a work account may block new apps.
 
-While the consent screen is in "Testing", Google ends each connection after 7 days. Publish it before
-real people use it.
+1. Open https://console.cloud.google.com, make a project called Unscuff and pick it at the top.
+2. Turn on the Drive API: https://console.cloud.google.com/apis/library/drive.googleapis.com, then Enable.
+3. Menu > Google Auth platform > Get started. App name Unscuff, your own email in both places, and External.
+4. Audience > Test users > Add users: the Google account whose Drive you will use.
+5. Clients > Create client > Web application. Under "Authorized redirect URIs", not "JavaScript origins", add
+   exactly `http://localhost:8787/auth/callback`.
+6. Copy the client ID and the client secret into `workers/api/.env`. Google shows the secret only once. Git
+   ignores this file; never share it.
+
+   ```
+   KEY=<any long random text>
+   GOOGLE_CLIENT_ID=
+   GOOGLE_CLIENT_SECRET=
+   ```
+
+7. Stop `pnpm dev` and start it again. It prints "with the real Google".
+8. Make a link on http://localhost:4321/tools/collect-files/. Google says the app isn't verified, which is
+   expected for your own test: press Continue, and tick the Google Drive box.
+9. Open the link, send a good file, and look for the folder "Unscuff - <title>" in your Drive.
+
+| If you see                   | Then                                                                     |
+| ---------------------------- | ------------------------------------------------------------------------ |
+| `redirect_uri_mismatch`      | The address in step 5 differs, even by a slash                           |
+| `access_denied`, or 403      | Add your account as a test user (step 4)                                 |
+| "Google Drive didn't answer" | The Drive API isn't on yet (step 2)                                      |
+| No Google page at all        | `.env` is empty or `pnpm dev` wasn't restarted, so it is the pretend one |
+
+While the app is in "Testing", Google ends each connection after 7 days. Publish it before real people use
+it. To go back to the pretend Google, empty the two Google lines in `.env`.
 
 ## Put it online
 

@@ -1,6 +1,6 @@
 import { type ReactNode, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Segments, Select, Stage } from "./bench";
+import { Segments, Select, Stage, Steps } from "./bench";
 import code from "./sheet-alarm.gs.js?raw";
 
 interface Alarm {
@@ -176,8 +176,8 @@ export default function SheetAlarm() {
 								: "It checks every hour and emails the address of your Google account. We never see your sheet.")}
 					</p>
 				</div>
-				<ol className="grid border-t border-border md:grid-cols-3">
-					{[
+				<Steps
+					steps={[
 						[
 							"Open the editor",
 							"In your Google Sheet, open Extensions, then Apps Script.",
@@ -190,20 +190,8 @@ export default function SheetAlarm() {
 							"Press Run",
 							"Pick “start” at the top and press Run. Google asks for your permission once.",
 						],
-					].map(([title, detail], i) => (
-						<li
-							key={title}
-							className="border-border p-4 not-last:border-b md:p-6 md:not-last:border-r md:not-last:border-b-0"
-						>
-							<h3 className="font-medium">
-								{i + 1}. {title}
-							</h3>
-							<p className="text-sm text-pretty text-muted-foreground">
-								{detail}
-							</p>
-						</li>
-					))}
-				</ol>
+					]}
+				/>
 				<details className="group border-t border-border">
 					<summary className="flex min-h-14 cursor-pointer items-center px-4 text-sm font-medium md:px-6">
 						See the script
