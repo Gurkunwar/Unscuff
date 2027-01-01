@@ -1,0 +1,13 @@
+{
+	// Puts the built site online. Cloudflare runs this after every push to main.
+	// The name must match the one in the Cloudflare dashboard, where these are set too:
+	//   Build command    pnpm --filter @unscuff/web build
+	//   Deploy command   pnpm dlx wrangler deploy     (npx fails here, we only allow pnpm)
+	//   Preview command  pnpm dlx wrangler preview
+	"name": "unscuff",
+	"compatibility_date": "2026-12-01",
+	"assets": {
+		"directory": "apps/web/dist",
+		"not_found_handling": "404-page"
+	}
+}
