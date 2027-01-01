@@ -59,10 +59,10 @@ export function key(cell: Cell): string {
 	const value = number
 		? String(cell.v)
 		: text(cell).trim().replace(/\s+/g, " ").toLowerCase();
-	// +91 98765-43210, 09876543210 and 9876543210 are one phone.
+	// +91 98765-43210, 98765 43210, 09876543210 and 9876543210 are one phone.
 	if (value.length > 10 && value.length < 18 && /^[+\d][\d -]+$/.test(value))
 		return (
-			value.replace(/[ -]/g, "").match(/^(?:\+?91|0)([6-9]\d{9})$/)?.[1] ??
+			value.replace(/[ -]/g, "").match(/^(?:\+?91|0)?([6-9]\d{9})$/)?.[1] ??
 			value
 		);
 	return value;

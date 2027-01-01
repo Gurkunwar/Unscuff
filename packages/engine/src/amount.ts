@@ -54,7 +54,7 @@ const show = (value: number, digits?: 0 | 2) =>
 	(digits === undefined ? plain : digits ? paise : rupees).format(value);
 /** Commas the Indian way, 12,34,567, in any copy of Excel. */
 const LAKH = (d: string) =>
-	`[>=10000000]##\\,##\\,##\\,##0${d};[>=100000]##\\,##\\,##0${d};##,##0${d}`;
+	`[>=10000000]##\\,##\\,##\\,##0${d};[>=100000]##\\,##\\,##0${d};#,##0${d}`;
 // ponytail: Excel's rules leave no room for negatives below -1,00,000, so those get the reader's own commas.
 export function amountCell(value: number): ExcelCell {
 	const d = Number.isInteger(value) ? "" : ".00";

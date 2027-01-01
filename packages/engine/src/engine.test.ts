@@ -225,10 +225,10 @@ test("CSV output quotes what it must", async () => {
 	assert.equal(text, 'Code,Note,Shop\r\nC-1,"a, ""b""",₹\r\n');
 });
 
-test("one phone typed three ways is one phone", async () => {
+test("one phone typed four ways is one phone", async () => {
 	const { result } = await merged(
 		csv(
-			"Mobile,Name\n09876500001,Asha\n+91 98765-00002,Ravi\n919876500003,Meena",
+			"Mobile,Name\n09876500001,Asha\n+91 98765-00002,Ravi\n919876500003,Meena\n98765-00004,Dev",
 		),
 		excel({
 			S: [
@@ -236,10 +236,11 @@ test("one phone typed three ways is one phone", async () => {
 				[9876500001, 1],
 				[9876500002, 2],
 				[9876500003, 3],
+				[9876500004, 4],
 			],
 		}),
 	);
-	assert.equal(result.found, 3);
+	assert.equal(result.found, 4);
 });
 
 test("reads Indian mobile numbers and explains the rest", () => {
