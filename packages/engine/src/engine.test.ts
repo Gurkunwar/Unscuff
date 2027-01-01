@@ -680,6 +680,15 @@ test("matches a client's columns to your layout", async () => {
 	]);
 });
 
+test("salaries stay numbers next to a cell with words", async () => {
+	const pay = await ops.read(
+		csv(
+			"Salary,Joined\n32000,01/04/2027\n31000,2/4/27\n30000,soon\n35000,3 Apr 2027\nlater,4/4/2027",
+		),
+	);
+	assert.deepEqual(await ops.kinds(pay.id), ["number", "date"]);
+});
+
 test("rules come from a good file and explain a bad one by Excel row", async () => {
 	const good = await ops.read(
 		csv(

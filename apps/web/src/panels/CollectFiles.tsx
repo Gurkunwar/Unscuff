@@ -200,7 +200,18 @@ export default function CollectFiles() {
 			},
 		});
 
-	function connect() {
+	async function connect() {
+		setProblem("");
+		setBusy(true);
+		try {
+			await api("GET", "/me");
+		} catch (error) {
+			// Signed out is expected here. Anything else would end on a dead page.
+			if (!(error instanceof EngineError && error.code === "signed_out")) {
+				setProblem(explain(error));
+				return setBusy(false);
+			}
+		}
 		try {
 			if (draft) sessionStorage.setItem(DRAFT, JSON.stringify(draft));
 		} catch {}
@@ -282,13 +293,8 @@ export default function CollectFiles() {
 	);
 
 	if (draft) {
-		const ready =
-			draft.title.trim() &&
-			draft.owner.trim() &&
-			draft.rules.columns.length > 0;
 		return (
 			<Stage>
-				{trouble}
 				<section className="card min-w-0" aria-labelledby="rules">
 					<div className="flex flex-wrap items-center justify-between gap-3 border-b border-border p-4 md:p-6">
 						<div>
@@ -447,15 +453,22 @@ export default function CollectFiles() {
 						</p>
 						<Button
 							type="submit"
-							disabled={!ready || busy || me === undefined}
+							disabled={
+								draft.rules.columns.length === 0 || busy || me === undefined
+							}
 							className="max-sm:w-full"
 						>
 							{busy
-								? "Creating…"
+								? me?.connected
+									? "Creating…"
+									: "Connecting…"
 								: me?.connected
 									? "Create link"
 									: "Connect Google Drive"}
 						</Button>
+						<p role="alert" className="w-full text-sm empty:hidden">
+							{problem}
+						</p>
 					</div>
 				</form>
 			</Stage>
@@ -543,10 +556,10 @@ export default function CollectFiles() {
 			)}
 			<DropCard
 				name="good"
-				title={links.length ? "New link" : "A file that is already right"}
+				title={links.length ? "New link" : "First, show us one good file"}
 				note={
 					note ||
-					"We read its columns to write your rules. This file stays on your device."
+					"We turn its columns into your rules, then you get a link to share. This file stays on your device."
 				}
 				busy={busy}
 				large={links.length === 0}

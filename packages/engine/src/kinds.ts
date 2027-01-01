@@ -54,8 +54,10 @@ export function kindOf(table: Table, col: number): ColumnKind {
 	if (share("phone") >= 0.6) return "phone";
 	if (/\bpin|postal|\bzip/i.test(table.cols[col]) && share("pin") >= 0.6)
 		return "pin";
-	// A plain five-digit number is only a date when Excel says so.
-	const bare = looks.every((value) => /^\d+$/.test(value));
-	if (!bare && share("date") >= 0.6) return "date";
+	// A plain five-digit number, like a salary, is only a date when Excel says so.
+	const days = cells.filter(
+		(cell, i) => !/^\d+$/.test(looks[i]) && fits(cell, "date"),
+	);
+	if (days.length >= cells.length * 0.6) return "date";
 	return share("number") >= 0.8 ? "number" : "text";
 }

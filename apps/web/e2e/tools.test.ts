@@ -141,8 +141,11 @@ test("an upload link stops a bad file and takes a good one", async ({
 }) => {
 	await open(page, "/tools/collect-files/");
 	await add(page, 0, "18-checked-upload-link/good-file.csv");
+	const connect = page.getByRole("button", { name: "Connect Google Drive" });
+	await connect.click();
+	await expect(page.getByLabel("Your name or business")).toBeFocused();
 	await page.getByLabel("Your name or business").fill("Gupta Stores");
-	await page.getByRole("button", { name: "Connect Google Drive" }).click();
+	await connect.click();
 	await page.getByRole("button", { name: "Create link" }).click();
 	const link = await page.locator('main a[href*="/send/#"]').textContent();
 

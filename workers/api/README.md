@@ -8,8 +8,8 @@ as checked for mistakes, not as proven safe.
 
 ## Try it here, without any account
 
-1. `pnpm --filter @unscuff/api dev`
-2. `pnpm dev`, then open http://localhost:4321/tools/collect-files/
+1. `pnpm dev` starts the site and this API
+2. Open http://localhost:4321/tools/collect-files/
 
 It uses a pretend Google. Files that senders send land in `workers/api/.dev/drive`.
 

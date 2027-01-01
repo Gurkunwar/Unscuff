@@ -6,7 +6,7 @@
 	"scripts": {
 		"test": "pnpm -r test",
 		"e2e": "pnpm --filter @unscuff/web e2e",
-		"dev": "pnpm --filter @unscuff/web dev",
+		"dev": "pnpm --parallel --filter @unscuff/web --filter @unscuff/api dev",
 		"build": "pnpm -r build",
 		"check": "biome check .",
 		"fix": "biome check --write ."
