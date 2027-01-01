@@ -41,6 +41,16 @@ export function text(cell: Cell): string {
 	return cell.w ?? String(cell.v ?? "");
 }
 
+/** Rows the page gets at a time when it shows a long table. */
+export const PAGE = 50;
+/** Some rows as text, for the page. `null` stays null. */
+export const textRows = (table: Table, from = 0, count = PAGE) =>
+	Array.from(
+		{ length: Math.min(count, Math.max(table.size - from, 0)) },
+		(_, i) =>
+			table.row(from + i).map((cell) => (cell === null ? null : text(cell))),
+	);
+
 /** The form used to compare cells: no stray spaces, capitals, number formatting or +91. Blank never matches. */
 export function key(cell: Cell): string {
 	if (cell == null) return "";

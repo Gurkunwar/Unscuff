@@ -9,6 +9,7 @@
 		"build": "tsc"
 	},
 	"dependencies": {
+		"@duckdb/duckdb-wasm": "1.33.1-dev57.0",
 		"fflate": "^0.8.4",
 		"papaparse": "5.7.2",
 		"pdfjs-dist": "^6.5.438",

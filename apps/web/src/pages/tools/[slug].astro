@@ -13,6 +13,7 @@ import CompareFiles from "../../panels/CompareFiles";
 import ConvertFile from "../../panels/ConvertFile";
 import MatchLayout from "../../panels/MatchLayout";
 import MergeSheets from "../../panels/MergeSheets";
+import QueryFile from "../../panels/QueryFile";
 import RemoveDuplicates from "../../panels/RemoveDuplicates";
 import SalesReport from "../../panels/SalesReport";
 import SheetAlarm from "../../panels/SheetAlarm";
@@ -77,6 +78,7 @@ if (questions.length === 0)
 	{tool.id === "convert-amounts" && <CleanColumns client:load kind="amount" />}
 	{tool.id === "split-files" && <SplitFile client:load />}
 	{tool.id === "compare-files" && <CompareFiles client:load />}
+	{tool.id === "query-file" && <QueryFile client:load />}
 	{tool.id === "check-file" && <CheckFile client:load />}
 	{tool.id === "bank-statement" && <BankStatement client:load />}
 	{tool.id === "sales-report" && <SalesReport client:load />}

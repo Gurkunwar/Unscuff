@@ -3,6 +3,8 @@ dist/
 .astro/
 .wrangler/
 .dev/
+# Made by apps/web/scripts/duckdb.mjs
+apps/web/public/duckdb-*.bin
 .dev.vars
 .venv/
 __pycache__/

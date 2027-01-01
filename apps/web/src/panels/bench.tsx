@@ -52,10 +52,16 @@ export function useEngine() {
 		engine.current = createEngine();
 		return () => engine.current?.close();
 	}, []);
-	return () => {
+	const get = () => {
 		if (!engine.current) throw new Error("The engine has not started yet.");
 		return engine.current;
 	};
+	/** Stops whatever is running. Every table it held is gone. */
+	const restart = () => {
+		engine.current?.close();
+		engine.current = createEngine();
+	};
+	return Object.assign(get, { restart });
 }
 
 const ENDS: Record<string, string> = {
@@ -705,16 +711,26 @@ export function ResultText({ children }: { children: string }) {
 export type Mark = "new" | "check" | "";
 
 export function ResultTable({
+	ref,
+	label = "Result rows",
 	cols,
+	head,
 	rows,
 	mark = () => "",
 	was,
 	gone = [],
+	numeric = cols.map((_, i) => isNumeric(rows, i)),
+	height,
+	onScroll,
 	keys = [],
 	hot = "",
 	onHot = () => {},
 }: {
+	ref?: Ref<HTMLElement>;
+	label?: string;
 	cols: string[];
+	/** Draws a heading that does more than say its name. */
+	head?: (col: number) => ReactNode;
 	rows: (string | null)[][];
 	/** Green for what the tool added or changed, grey for what needs a look. */
 	mark?: (row: number, col: number) => Mark;
@@ -722,19 +738,27 @@ export function ResultTable({
 	was?: (string | null)[][];
 	/** Rows that will not be in the file. */
 	gone?: boolean[];
+	/** Which columns line up on the right. */
+	numeric?: boolean[];
+	/** Scrolls inside a box this high, with its headings in view. */
+	height?: "max-h-60" | "max-h-112";
+	onScroll?: (event: React.UIEvent<HTMLElement>) => void;
 	keys?: string[];
 	hot?: string;
 	onHot?: (key: string) => void;
 }) {
-	const numeric = cols.map((_, i) => isNumeric(rows, i));
 	return (
 		<section
-			aria-label="Result rows"
+			ref={ref}
+			aria-label={label}
 			// biome-ignore lint/a11y/noNoninteractiveTabindex: a scrolling table must be reachable by keyboard
 			tabIndex={0}
-			className={scroller}
+			onScroll={onScroll}
+			className={`${scroller} ${height ? `${height} overflow-y-auto` : ""}`}
 		>
-			<table className="w-full text-sm tabular-nums">
+			<table
+				className={`w-full text-sm tabular-nums ${height ? "border-separate border-spacing-0" : ""}`}
+			>
 				<thead>
 					<tr className="bg-background">
 						{cols.map((col, i) => (
@@ -742,9 +766,9 @@ export function ResultTable({
 								// biome-ignore lint/suspicious/noArrayIndexKey: columns never reorder, and two can share a name
 								key={i}
 								scope="col"
-								className={`h-11 border-y border-border px-3 font-medium whitespace-nowrap md:px-4 ${numeric[i] ? "text-right" : "text-left"}`}
+								className={`h-11 border-y border-border ${head ? "" : "px-3 md:px-4"} ${height ? "sticky top-0 bg-background" : ""} font-medium whitespace-nowrap ${numeric[i] ? "text-right" : "text-left"}`}
 							>
-								{col}
+								{head ? head(i) : col}
 							</th>
 						))}
 					</tr>
@@ -785,6 +809,59 @@ export function ResultTable({
 				</tbody>
 			</table>
 		</section>
+	);
+}
+
+/** A table of any length. It asks for more rows as the person nears the last one. */
+export function LongTable({
+	rows,
+	size,
+	more,
+	numeric = [],
+	...table
+}: {
+	label?: string;
+	cols: string[];
+	head?: (col: number) => ReactNode;
+	/** The first rows. Other rows here mean another table, so it starts over. */
+	rows: (string | null)[][];
+	/** How many there are in all. */
+	size: number;
+	more: (from: number) => Promise<(string | null)[][]>;
+	numeric?: boolean[];
+	height: "max-h-60" | "max-h-112";
+}) {
+	const [added, setAdded] = useState({ to: rows, rows: [] as typeof rows });
+	const asking = useRef<typeof rows>(null);
+	const box = useRef<HTMLElement>(null);
+	// biome-ignore lint/correctness/useExhaustiveDependencies: other rows are another table, read from the top
+	useLayoutEffect(() => {
+		box.current?.scrollTo({ top: 0 });
+	}, [rows]);
+	// ponytail: rows stay on the page once shown; draw only the visible ones if people scroll past ~10,000
+	const all = added.to === rows ? [...rows, ...added.rows] : rows;
+
+	async function onScroll({ currentTarget: box }: React.UIEvent<HTMLElement>) {
+		const left = box.scrollHeight - box.scrollTop - box.clientHeight;
+		if (left > 600 || all.length >= size || asking.current === rows) return;
+		asking.current = rows;
+		try {
+			const next = await more(all.length);
+			if (asking.current !== rows) return;
+			setAdded({ to: rows, rows: [...all.slice(rows.length), ...next] });
+			asking.current = null;
+		} catch {
+			// The table is gone, for instance after DROP TABLE. What is shown stays.
+		}
+	}
+	return (
+		<ResultTable
+			{...table}
+			ref={box}
+			rows={all}
+			numeric={table.cols.map((_, i) => numeric[i] ?? isNumeric(rows, i))}
+			onScroll={onScroll}
+		/>
 	);
 }
 

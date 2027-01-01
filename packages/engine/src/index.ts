@@ -2,6 +2,22 @@ import type { Ops } from "./ops.ts";
 import { EngineError } from "./table.ts";
 import type { Reply, Request } from "./worker.ts";
 
+export {
+	type Ask,
+	condition,
+	type Filter,
+	type Fn,
+	type Group,
+	isDate,
+	type Part,
+	quote,
+	type SqlTable,
+	type SqlType,
+	type Test,
+	type Total,
+	testsFor,
+	toSql,
+} from "./ask.ts";
 export type { KindName } from "./clean.ts";
 export type { Keep } from "./dedupe.ts";
 export type { Change } from "./diff.ts";

@@ -1,3 +1,4 @@
+import type { SqlTable } from "./ask.ts";
 import { clean, findColumns, type KindName } from "./clean.ts";
 import { type Column, combine } from "./combine.ts";
 import { dedupe, type Keep, suggestCompare } from "./dedupe.ts";
@@ -6,11 +7,20 @@ import { type How, join, match, type Pair } from "./join.ts";
 import { type ColumnKind, kindOf } from "./kinds.ts";
 import { applyLayout, matchLayout } from "./layout.ts";
 import { type Finding, profile } from "./profile.ts";
+import { common, load, part, query, unload } from "./query.ts";
 import { read } from "./read.ts";
 import { findRoles, type Report, type Roles, report } from "./report.ts";
 import { type Split, type SplitBy, split, writeParts } from "./split.ts";
 import { readStatement, type Statement, toTally } from "./statement.ts";
-import { type Cell, EngineError, key, type Table, text } from "./table.ts";
+import {
+	type Cell,
+	EngineError,
+	key,
+	PAGE,
+	type Table,
+	text,
+	textRows,
+} from "./table.ts";
 import {
 	type Problem,
 	type Rules,
@@ -18,6 +28,8 @@ import {
 	validate,
 } from "./validate.ts";
 import { type Format, formatFor, toCsv, toExcel, toJson } from "./write.ts";
+
+export { EngineError };
 
 /** What the page gets to see of a table. The rows themselves stay in the worker. */
 export interface TableInfo {
@@ -345,6 +357,30 @@ export const ops = {
 	},
 	async writeTally(id: number, bank: string, other: string): Promise<Blob> {
 		return toTally(get(id) as Statement, bank, other);
+	},
+	/** Moves a file into the SQL engine, which then holds the only copy. */
+	async openSql(id: number, name?: string): Promise<SqlTable> {
+		try {
+			const table = get(id);
+			return await load({ ...table, name: name ?? table.name });
+		} finally {
+			tables.delete(id);
+		}
+	},
+	async closeSql(name: string): Promise<void> {
+		return unload(name);
+	},
+	async query(sql: string): Promise<TableInfo> {
+		return show(await query(sql), PAGE);
+	},
+	/** More rows of an answer, by its id, or of a SQL table, by its name. */
+	async rows(of: number | string, from: number): Promise<(string | null)[][]> {
+		return typeof of === "number"
+			? textRows(get(of), from)
+			: textRows(await part(of, from));
+	},
+	async common(table: string, col: string): Promise<string[]> {
+		return common(table, col);
 	},
 	/** The first rows exactly as they will be written. */
 	async peek(id: number, format: "csv" | "json"): Promise<string> {

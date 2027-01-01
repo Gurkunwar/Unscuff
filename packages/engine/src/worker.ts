@@ -1,9 +1,14 @@
-import { ops } from "./ops.ts";
-import { EngineError } from "./table.ts";
+import type { Ops } from "./ops.ts";
+
+/**
+ * The engine lives in a file of its own. When a big library borrows a helper from this one, the browser
+ * may run this file a second time, and the open tables must survive that.
+ */
+const engine = import("./ops.ts");
 
 export interface Request {
 	id: number;
-	op: keyof typeof ops;
+	op: keyof Ops;
 	args: unknown[];
 }
 export type Reply =
@@ -12,6 +17,7 @@ export type Reply =
 
 self.onmessage = async ({ data }: MessageEvent<Request>) => {
 	const { id, op, args } = data;
+	const { ops, EngineError } = await engine;
 	let reply: Reply;
 	try {
 		const run = ops[op] as (...args: unknown[]) => Promise<unknown>;
