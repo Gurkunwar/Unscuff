@@ -17,8 +17,10 @@ const test = base.extend<{ quiet: undefined }>({
 			const ours = [baseURL, "http://localhost:8788"];
 			context.on("weberror", (error) => wrong.push(error.error().message));
 			context.on("console", (message) => {
-				// 401 is how the API says that nobody is signed in yet.
-				if (message.type() === "error" && !message.text().includes("401"))
+				// 401 is how the API says that nobody is signed in yet. The other one is the paper texture, which this
+				// test server makes the browser check again. If a tool misses anything, its result is wrong anyway.
+				const fine = /401|ERR_INTERNET_DISCONNECTED/;
+				if (message.type() === "error" && !fine.test(message.text()))
 					wrong.push(message.text());
 			});
 			context.on("request", (request) => {
@@ -199,6 +201,31 @@ test("a shared link has a title and a picture", async ({ page, request }) => {
 	expect(picture.protocol).toBe("https:");
 	const reply = await request.get(picture.pathname);
 	expect(reply.headers()["content-type"]).toBe("image/jpeg");
+});
+
+test("a tool works without internet, as the privacy page promises", async ({
+	page,
+	context,
+}) => {
+	await open(page, "/privacy/");
+	await expect(
+		page.locator("footer").getByRole("link", { name: "Privacy" }),
+	).toHaveAttribute("href", "/privacy/");
+	await expect(
+		page.getByRole("link", { name: "Open Fix dates" }),
+	).toHaveAttribute("href", "/tools/fix-dates/");
+	await open(page, "/tools/fix-dates/");
+	await page.waitForLoadState("networkidle");
+	await context.setOffline(true);
+	await add(page, 0, "07-fix-dates/fees.csv");
+	expect(await result(page)).toMatchSnapshot("fix-dates.txt");
+
+	await context.setOffline(false);
+	await open(page, "/tools/fix-phone-numbers/");
+	await page.waitForLoadState("networkidle");
+	await context.setOffline(true);
+	await add(page, 0, "06-fix-phone-numbers/contacts.xlsx");
+	expect(await result(page)).toMatchSnapshot("fix-phone-numbers.txt");
 });
 
 test("every tool is tested here", () => {

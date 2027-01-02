@@ -10,7 +10,10 @@ apps/web/public/duckdb-*.bin
 __pycache__/
 .env*
 .DS_Store
+# The owner's own notes, kept on this computer only.
 CLAUDE.md
+/design.md
+/TESTING.md
 # Made by packages/engine/scripts/test-files.ts --big
 test-files/big-orders.csv
 test-results/

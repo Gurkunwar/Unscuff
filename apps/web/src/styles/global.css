@@ -144,6 +144,23 @@
 		@apply rounded-lg border border-border bg-card;
 	}
 
+	/* A page of text: each heading on the left, its words on the right. */
+	.policy > section {
+		@apply grid gap-x-10 gap-y-3 border-t border-border py-8 lg:grid-cols-[320px_minmax(0,1fr)];
+	}
+	.policy section > div {
+		@apply grid max-w-[64ch] min-w-0 gap-4 text-pretty text-muted-foreground;
+	}
+	.policy h3 {
+		@apply mt-2 text-foreground;
+	}
+	.policy ul {
+		@apply grid list-disc gap-2 pl-5;
+	}
+	.policy a {
+		@apply font-medium text-foreground underline underline-offset-4;
+	}
+
 	.btn {
 		@apply inline-flex min-h-13 cursor-pointer items-center justify-center rounded-md bg-primary px-6 font-medium whitespace-nowrap text-primary-foreground transition-[background-color,scale] duration-150 enabled:hover:bg-press enabled:active:scale-[0.98] disabled:cursor-not-allowed disabled:bg-secondary disabled:text-muted-foreground motion-reduce:transition-none [a&]:hover:bg-press [a&]:active:scale-[0.98];
 	}

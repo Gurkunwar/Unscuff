@@ -40,9 +40,12 @@ export const isNumeric = (rows: (string | null)[][], col: number) => {
 /** Changes the page and lets the browser morph the old boxes into the new ones. */
 export async function morph(update: () => void) {
 	if (!document.startViewTransition || calm()) flushSync(update);
-	else
-		await document.startViewTransition(() => flushSync(update))
-			.updateCallbackDone;
+	else {
+		const move = document.startViewTransition(() => flushSync(update));
+		// A second file can arrive halfway: the browser finishes this change and starts the next.
+		move.ready.catch(() => {});
+		await move.updateCallbackDone;
+	}
 }
 
 /** The engine, started when the page opens and stopped when it closes. */

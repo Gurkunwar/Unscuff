@@ -12,7 +12,7 @@ Only the files and folders made through your links. Google calls this the per-fi
 
 ### What do you keep?
 
-Your rules, your links, and for every file its name, size and whether it passed. Never what is in it.
+Your email address, your rules, your links, and for every file the sender’s name, the file’s name, its size and whether it passed. Never what is in it. The [privacy page](/privacy/) has the full list.
 
 ### Can I close a link?
 

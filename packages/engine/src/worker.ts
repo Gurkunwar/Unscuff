@@ -5,6 +5,9 @@ import type { Ops } from "./ops.ts";
  * may run this file a second time, and the open tables must survive that.
  */
 const engine = import("./ops.ts");
+// Almost every download is an Excel file, so its library loads ahead. From then on a tool works without
+// internet, which the privacy page promises. If this fails, the tool loads it again when it needs it.
+engine.then(() => import("xlsx")).catch(() => {});
 
 export interface Request {
 	id: number;

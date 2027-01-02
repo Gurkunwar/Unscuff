@@ -1,4 +1,4 @@
-// Keeps every page on the shared design (design.md): values belong in global.css, not in pages.
+// Keeps every page on the shared design: values belong in global.css, not in pages.
 import assert from "node:assert/strict";
 import { globSync, readFileSync } from "node:fs";
 import { test } from "node:test";
