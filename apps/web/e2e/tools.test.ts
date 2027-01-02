@@ -189,6 +189,18 @@ test("the site is light until dark is chosen, and remembers it", async ({
 	await expect(html).toHaveAttribute("data-theme", "dark");
 });
 
+test("a shared link has a title and a picture", async ({ page, request }) => {
+	await page.goto("/tools/merge-sheets/");
+	const tag = (name: string) =>
+		page.locator(`meta[property="og:${name}"]`).getAttribute("content");
+	expect(await tag("title")).toBe(await page.title());
+	// The address is the real site's, so ask for the same picture from this build.
+	const picture = new URL(String(await tag("image")));
+	expect(picture.protocol).toBe("https:");
+	const reply = await request.get(picture.pathname);
+	expect(reply.headers()["content-type"]).toBe("image/jpeg");
+});
+
 test("every tool is tested here", () => {
 	const all = readdirSync(join(root, "tools"));
 	const own = ["collect-files", "sheet-alarm"];

@@ -4,6 +4,8 @@ import tailwindcss from "@tailwindcss/vite";
 import { defineConfig } from "astro/config";
 
 export default defineConfig({
+	/** Where the site lives. Change it when we have our own domain: shared links need the full address. */
+	site: "https://unscuff.cleanfiles.workers.dev",
 	prefetch: { prefetchAll: true },
 	integrations: [react()],
 	vite: {
