@@ -14,7 +14,7 @@ export type ColumnKind =
 	| "gstin"
 	| "pin";
 
-export const isEmail = (value: string) =>
+const isEmail = (value: string) =>
 	/^[^\s@,;]+@[^\s@,;]+\.[a-z]{2,}$/i.test(value);
 
 /** Whether one filled cell is what its column promises. */

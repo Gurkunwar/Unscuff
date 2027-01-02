@@ -2,15 +2,14 @@ import type { CombineInfo } from "@unscuff/engine";
 import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
-	ChooseFile,
 	calm,
 	count,
 	DropCard,
 	download,
 	explain,
-	FILE,
+	FileLine,
+	FilesCard,
 	Finding,
-	Icon,
 	Join,
 	morph,
 	type Opened,
@@ -20,7 +19,6 @@ import {
 	Segments,
 	Select,
 	Stage,
-	useDrop,
 	useEngine,
 	Wipe,
 } from "./bench";
@@ -147,8 +145,6 @@ export default function CombineFiles() {
 		document.getElementById("choose-files")?.focus();
 	}
 
-	const { over, drop } = useDrop((files) => add(files));
-
 	if (files.length === 0)
 		return (
 			<Stage ref={stage}>
@@ -202,62 +198,24 @@ export default function CombineFiles() {
 
 	return (
 		<Stage ref={stage}>
-			<div
-				{...drop}
-				data-sheet
-				style={{ viewTransitionName: "sheet-files" }}
-				className={`card min-w-0 overflow-clip ${over ? "border-green bg-match" : ""}`}
+			<FilesCard
+				title={count(files.length, "file")}
+				note={notes.join(" ")}
+				busy={busy}
+				onFiles={(files) => add(files)}
 			>
-				<div className="flex items-center justify-between gap-3 p-3 md:px-4">
-					<h2 className="text-lg md:text-lg">
-						{over ? "Let go to add them" : count(files.length, "file")}
-					</h2>
-					<ChooseFile
-						name="files"
-						label="Add more files"
-						busy={busy}
-						many
-						variant="outline"
-						onFiles={(files) => add(files)}
-					>
-						{busy ? "Reading…" : "Add files"}
-					</ChooseFile>
-				</div>
-				{notes.length > 0 && (
-					<p role="alert" className="px-3 pb-3 text-sm md:px-4">
-						{notes.join(" ")}
-					</p>
-				)}
 				<ul className="grid border-t border-border md:grid-cols-2 lg:grid-cols-3">
 					{files.map((file) => (
-						<li
-							key={file.id}
-							className="-mt-px flex min-w-0 items-center gap-3 border-t border-border p-3 md:px-4"
-						>
-							<span className="icon-tile">
-								<Icon path={FILE} />
-							</span>
-							<span className="min-w-0 flex-1">
-								<span className="block truncate font-medium" title={file.file}>
-									{label(file)}
-								</span>
-								<span className="block text-sm text-muted-foreground">
-									{count(file.size, "row")}
-									{file.sample && ", sample"}
-								</span>
-							</span>
-							<button
-								type="button"
-								aria-label={`Remove ${label(file)}`}
-								onClick={() => remove(file)}
-								className="inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-colors duration-150 hover:bg-secondary hover:text-foreground"
-							>
-								<Icon path="M18 6 6 18M6 6l12 12" />
-							</button>
+						<li key={file.id} className="-mt-px min-w-0 border-t border-border">
+							<FileLine
+								name={label(file)}
+								about={`${count(file.size, "row")}${file.sample ? ", sample" : ""}`}
+								onRemove={() => remove(file)}
+							/>
 						</li>
 					))}
 				</ul>
-			</div>
+			</FilesCard>
 
 			<Finding
 				ref={status}

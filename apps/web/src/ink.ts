@@ -2,7 +2,7 @@
  * How ink soaks through paper: when it reaches each spot, and the outline of its edge at any moment.
  * Pure maths, so it can be tested. theme.ts puts it on the screen.
  */
-export type Ink = {
+type Ink = {
 	cols: number;
 	rows: number;
 	cell: number;

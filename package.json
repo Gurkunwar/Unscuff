@@ -1,8 +1,8 @@
 {
 	"name": "unscuff",
-	"version": "1.0.0",
-	"description": "",
-	"main": "index.js",
+	"private": true,
+	"license": "ISC",
+	"type": "module",
 	"scripts": {
 		"test": "pnpm -r test",
 		"e2e": "pnpm --filter @unscuff/web e2e",
@@ -11,9 +11,6 @@
 		"check": "biome check .",
 		"fix": "biome check --write ."
 	},
-	"keywords": [],
-	"author": "Gurkunwar Singh",
-	"license": "ISC",
 	"devEngines": {
 		"packageManager": {
 			"name": "pnpm",
@@ -22,8 +19,6 @@
 		}
 	},
 	"packageManager": "pnpm@12.18.0",
-	"type": "module",
-	"private": true,
 	"devDependencies": {
 		"@biomejs/biome": "^2.6.6"
 	}

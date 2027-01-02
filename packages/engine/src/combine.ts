@@ -6,7 +6,7 @@ export interface Column {
 	/** Which of the files have it, by position. */
 	files: number[];
 }
-export interface Combined extends Table {
+interface Combined extends Table {
 	columns: Column[];
 	/** The first few rows of every file. */
 	examples: number[];

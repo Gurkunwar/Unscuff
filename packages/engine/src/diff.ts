@@ -2,7 +2,7 @@ import { full } from "./combine.ts";
 import { type Cell, key, type Table, text } from "./table.ts";
 
 export type Change = "added" | "removed" | "changed";
-export interface Diffed extends Table {
+interface Diffed extends Table {
 	added: number;
 	removed: number;
 	changed: number;

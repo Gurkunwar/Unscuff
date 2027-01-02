@@ -11,8 +11,8 @@ import {
 	count,
 	DropCard,
 	explain,
-	Icon,
 	morph,
+	RemoveButton,
 	SampleOffer,
 	Select,
 	Stage,
@@ -347,14 +347,11 @@ export default function CollectFiles() {
 										onChange={(unique) => setRule(i, { unique })}
 									/>
 								</div>
-								<button
-									type="button"
-									aria-label={`Don’t ask for ${rule.name}`}
+								<RemoveButton
+									label={`Don’t ask for ${rule.name}`}
 									onClick={() => setRule(i, null)}
-									className="grid size-11 cursor-pointer place-items-center rounded-md text-muted-foreground transition-colors duration-150 hover:bg-secondary hover:text-foreground max-md:order-2"
-								>
-									<Icon path="M6 6l12 12M18 6 6 18" />
-								</button>
+									className="max-md:order-2"
+								/>
 								{rule.list && (
 									<input
 										aria-label={`Values allowed in ${rule.name}`}

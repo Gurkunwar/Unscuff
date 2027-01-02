@@ -2,7 +2,7 @@
 import { readAmount } from "./amount.ts";
 
 export type SqlType = "text" | "number" | "date" | "time";
-export interface SqlColumn {
+interface SqlColumn {
 	name: string;
 	type: SqlType;
 	/** Cells that could not be read as a number or a date, and are blank in the table. */

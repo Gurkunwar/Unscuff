@@ -16,24 +16,24 @@ import {
 import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
-	ChooseFile,
 	calm,
 	count,
 	DropCard,
 	download,
 	explain,
-	FILE,
+	FileLine,
+	FilesCard,
 	Finding,
 	Icon,
 	Join,
 	LongTable,
 	morph,
+	RemoveButton,
 	Result,
 	SampleOffer,
 	Segments,
 	Select,
 	Stage,
-	useDrop,
 	useEngine,
 	Wipe,
 } from "./bench";
@@ -300,8 +300,6 @@ export default function QueryFile() {
 		setSql(box.value);
 	}
 
-	const { over, drop } = useDrop((files) => add(files));
-
 	if (!table)
 		return (
 			<Stage ref={stage}>
@@ -376,32 +374,12 @@ export default function QueryFile() {
 
 	return (
 		<Stage ref={stage}>
-			<div
-				{...drop}
-				data-sheet
-				style={{ viewTransitionName: "sheet-files" }}
-				className={`card min-w-0 overflow-clip ${over ? "border-green bg-match" : ""}`}
+			<FilesCard
+				title={count(tables.length, "table")}
+				note={note}
+				busy={busy}
+				onFiles={(files) => add(files)}
 			>
-				<div className="flex items-center justify-between gap-3 p-3 md:px-4">
-					<h2 className="text-lg md:text-lg">
-						{over ? "Let go to add them" : count(tables.length, "table")}
-					</h2>
-					<ChooseFile
-						name="files"
-						label="Add more files"
-						busy={busy}
-						many
-						variant="outline"
-						onFiles={(files) => add(files)}
-					>
-						{busy ? "Reading…" : "Add files"}
-					</ChooseFile>
-				</div>
-				{note && (
-					<p role="alert" className="px-3 pb-3 text-sm md:px-4">
-						{note}
-					</p>
-				)}
 				<ul className="-ml-px flex flex-wrap">
 					{tables.map((t) => {
 						const lost = t.cols.filter((col) => col.lost > 0);
@@ -410,22 +388,11 @@ export default function QueryFile() {
 								key={t.name}
 								className="max-w-full min-w-0 flex-auto border-t border-l border-border"
 							>
-								<div className="flex min-w-0 items-center gap-3 p-3 md:px-4">
-									<span className="icon-tile">
-										<Icon path={FILE} />
-									</span>
-									<span className="min-w-0 flex-1">
-										<span className="block truncate font-medium">{t.name}</span>
-										<span className="block truncate text-sm text-muted-foreground">
-											{count(t.size, "row")} from {t.source.name}
-											{t.sample && ", sample"}
-										</span>
-									</span>
-									<RemoveButton
-										label={`Remove ${t.name}`}
-										onClick={() => remove(t)}
-									/>
-								</div>
+								<FileLine
+									name={t.name}
+									about={`${count(t.size, "row")} from ${t.source.name}${t.sample ? ", sample" : ""}`}
+									onRemove={() => remove(t)}
+								/>
 								<LongTable
 									label={`Rows of ${t.name}`}
 									height="max-h-60"
@@ -462,7 +429,7 @@ export default function QueryFile() {
 						);
 					})}
 				</ul>
-			</div>
+			</FilesCard>
 
 			<div className="py-8 md:py-10">
 				<section
@@ -803,24 +770,5 @@ function Line({
 			</div>
 			<RemoveButton label={remove} onClick={onRemove} />
 		</li>
-	);
-}
-
-function RemoveButton({
-	label,
-	onClick,
-}: {
-	label: string;
-	onClick: () => void;
-}) {
-	return (
-		<button
-			type="button"
-			aria-label={label}
-			onClick={onClick}
-			className="inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-colors duration-150 hover:bg-secondary hover:text-foreground"
-		>
-			<Icon path="M18 6 6 18M6 6l12 12" />
-		</button>
 	);
 }

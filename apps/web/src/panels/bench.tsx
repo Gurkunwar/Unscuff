@@ -29,7 +29,7 @@ export const explain = (error: unknown) =>
 		? error.message
 		: "Something went wrong. Reload the page and try again.";
 /** Numbers line up on the right, as they do in Excel. */
-export const isNumeric = (rows: (string | null)[][], col: number) => {
+const isNumeric = (rows: (string | null)[][], col: number) => {
 	const values = rows.map((row) => row[col]).filter(Boolean);
 	return (
 		values.length > 0 &&
@@ -194,7 +194,7 @@ export function SampleOffer({
 }
 
 /** Lets a card take dropped files. The button beside it does the same job by keyboard. */
-export function useDrop(onFiles: (files: File[]) => void) {
+function useDrop(onFiles: (files: File[]) => void) {
 	const [over, setOver] = useState(false);
 	return {
 		over,
@@ -315,6 +315,98 @@ export function DropCard({
 	);
 }
 
+/** The card for a tool that takes many files. The list of them goes inside. */
+export function FilesCard({
+	title,
+	note,
+	busy,
+	onFiles,
+	children,
+}: {
+	title: string;
+	note: string;
+	busy: boolean;
+	onFiles: (files: File[]) => void;
+	children: ReactNode;
+}) {
+	const { over, drop } = useDrop(onFiles);
+	return (
+		<div
+			{...drop}
+			data-sheet
+			style={{ viewTransitionName: "sheet-files" }}
+			className={`card min-w-0 overflow-clip ${over ? "border-green bg-match" : ""}`}
+		>
+			<div className="flex items-center justify-between gap-3 p-3 md:px-4">
+				<h2 className="text-lg md:text-lg">
+					{over ? "Let go to add them" : title}
+				</h2>
+				<ChooseFile
+					name="files"
+					label="Add more files"
+					busy={busy}
+					many
+					variant="outline"
+					onFiles={onFiles}
+				>
+					{busy ? "Reading…" : "Add files"}
+				</ChooseFile>
+			</div>
+			{note && (
+				<p role="alert" className="px-3 pb-3 text-sm md:px-4">
+					{note}
+				</p>
+			)}
+			{children}
+		</div>
+	);
+}
+
+/** One file in that list. */
+export const FileLine = ({
+	name,
+	about,
+	onRemove,
+}: {
+	name: string;
+	about: string;
+	onRemove: () => void;
+}) => (
+	<div className="flex min-w-0 items-center gap-3 p-3 md:px-4">
+		<span className="icon-tile">
+			<Icon path={FILE} />
+		</span>
+		<span className="min-w-0 flex-1">
+			<span className="block truncate font-medium" title={name}>
+				{name}
+			</span>
+			<span className="block truncate text-sm text-muted-foreground">
+				{about}
+			</span>
+		</span>
+		<RemoveButton label={`Remove ${name}`} onClick={onRemove} />
+	</div>
+);
+
+export const RemoveButton = ({
+	label,
+	onClick,
+	className = "",
+}: {
+	label: string;
+	onClick: () => void;
+	className?: string;
+}) => (
+	<button
+		type="button"
+		aria-label={label}
+		onClick={onClick}
+		className={`inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-colors duration-150 hover:bg-secondary hover:text-foreground ${className}`}
+	>
+		<Icon path="M18 6 6 18M6 6l12 12" />
+	</button>
+);
+
 const cell =
 	"h-10 max-w-64 truncate border-b border-border px-3 whitespace-nowrap md:px-4";
 const scroller = "overflow-x-auto focus-visible:-outline-offset-3";
@@ -394,24 +486,20 @@ export function SheetCard({
 				</p>
 			)}
 			{file.sheets.length > 1 && (
-				<label className="flex items-center gap-3 px-3 pb-3 text-sm font-medium md:px-4">
-					Sheet
-					<span className="relative flex min-w-0 flex-1 items-center">
-						<select
-							value={file.sheet}
-							disabled={busy}
-							onChange={(event) => onSheet(event.target.value)}
-							className="btn btn-outline w-full appearance-none truncate pr-11"
-						>
-							{file.sheets.map((sheet) => (
-								<option key={sheet}>{sheet}</option>
-							))}
-						</select>
-						<span className="pointer-events-none absolute right-3">
-							<Icon path="m7 10 5 5 5-5" />
-						</span>
-					</span>
-				</label>
+				<div className="flex items-center gap-3 px-3 pb-3 text-sm font-medium md:px-4">
+					<span aria-hidden="true">Sheet</span>
+					<Select
+						label="Sheet"
+						value={file.sheet}
+						disabled={busy}
+						options={file.sheets.map((sheet) => ({
+							value: sheet,
+							label: sheet,
+						}))}
+						onChange={onSheet}
+						className="flex-1"
+					/>
+				</div>
 			)}
 			<section
 				aria-label={`${file.name} rows`}
@@ -601,11 +689,13 @@ export function Select({
 	label,
 	value,
 	options,
+	disabled,
 	onChange,
 	className = "",
 }: {
 	label: string;
 	value: string;
+	disabled?: boolean;
 	options: { value: string; label: string }[];
 	onChange: (value: string) => void;
 	className?: string;
@@ -615,6 +705,7 @@ export function Select({
 			<select
 				aria-label={label}
 				value={value}
+				disabled={disabled}
 				onChange={({ target }) => onChange(target.value)}
 				className="btn btn-outline w-full appearance-none truncate pr-11"
 			>
@@ -732,7 +823,7 @@ export function ResultText({ children }: { children: string }) {
 	);
 }
 
-export type Mark = "new" | "check" | "";
+type Mark = "new" | "check" | "";
 
 export function ResultTable({
 	ref,

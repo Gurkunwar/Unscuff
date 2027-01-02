@@ -12,7 +12,7 @@ export interface Finding {
 	/** The tool that fixes it, if we have one. */
 	tool?: string;
 }
-export interface Profile extends Table {
+interface Profile extends Table {
 	findings: Finding[];
 }
 

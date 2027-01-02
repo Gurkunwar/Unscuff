@@ -5,16 +5,13 @@ import type { Reply, Request } from "./worker.ts";
 export {
 	type Ask,
 	condition,
-	type Filter,
 	type Fn,
-	type Group,
 	isDate,
 	type Part,
 	quote,
 	type SqlTable,
 	type SqlType,
 	type Test,
-	type Total,
 	testsFor,
 	toSql,
 } from "./ask.ts";

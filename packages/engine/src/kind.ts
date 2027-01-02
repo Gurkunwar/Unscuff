@@ -22,7 +22,7 @@ export interface Kind {
 		style: string,
 	): Prepared | Promise<Prepared>;
 }
-export interface Prepared {
+interface Prepared {
 	fix(cell: Cell, before: string, col: number): Fixed;
 	/** Something the person should know about how the cells were read. */
 	note?: string;

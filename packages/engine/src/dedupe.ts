@@ -2,7 +2,7 @@ import { isCounter } from "./join.ts";
 import { key, type Table } from "./table.ts";
 
 export type Keep = "first" | "last";
-export interface Deduped extends Table {
+interface Deduped extends Table {
 	removed: number;
 	/** The first few sets of copies, in file order: each row, and whether it goes. */
 	examples: { row: number; gone: boolean }[];

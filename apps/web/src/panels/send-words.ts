@@ -7,7 +7,7 @@ export const faultNames: Record<string, string> = {
 	list: "values that aren’t on the list",
 	repeat: "the same value twice",
 };
-export const kindNames: Record<string, string> = {
+const kindNames: Record<string, string> = {
 	text: "text",
 	number: "numbers",
 	date: "dates",

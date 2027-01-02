@@ -28,7 +28,7 @@ export function findColumns(table: Table, kind: KindName): number[] {
 	});
 }
 
-export interface Cleaned extends Table {
+interface Cleaned extends Table {
 	fixed: number;
 	problems: number;
 	note?: string;

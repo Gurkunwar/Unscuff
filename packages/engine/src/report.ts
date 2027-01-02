@@ -92,7 +92,7 @@ export function findRoles(table: Table): Roles {
 	};
 }
 
-export interface Bar {
+interface Bar {
 	name: string;
 	value: number;
 	/** The value as shown, ₹ left out because we don't know the currency. */
@@ -208,14 +208,11 @@ export function report(table: Table, roles: Roles): Report {
 		[...sums.values()].sort((a, b) => b[by] - a[by]);
 	// When an order has many products the total can't be shared out, so count units instead.
 	const shared = orders.size < table.size && roles.product !== null;
+	const inOrder = [...months]
+		.sort(([a], [b]) => a.localeCompare(b))
+		.map(([, sum]) => sum);
 	const lists: { title: string; sums: Sum[]; by: "value" | "units" }[] = [
-		{
-			title: "Months",
-			sums: [...months]
-				.sort(([a], [b]) => a.localeCompare(b))
-				.map(([, sum]) => sum),
-			by: "value",
-		},
+		{ title: "Months", sums: inOrder, by: "value" },
 		{
 			title: shared ? "Products by units" : "Products",
 			sums: best(products, shared ? "units" : "value"),
@@ -226,10 +223,7 @@ export function report(table: Table, roles: Roles): Report {
 	];
 	const filled = lists.filter(({ sums }) => sums.length > 0);
 
-	const all = [...months]
-		.sort(([a], [b]) => a.localeCompare(b))
-		.map(([, m]) => m);
-	const [before, latest] = all.slice(-2);
+	const [before, latest] = inOrder.slice(-2);
 	const step =
 		latest && before?.value ? (latest.value / before.value - 1) * 100 : null;
 	const figures = [
@@ -259,6 +253,7 @@ export function report(table: Table, roles: Roles): Report {
 		},
 	];
 	const cell = (n: number): Cell => ({ t: "n", v: n });
+	const exact = (n: number) => amountCell(Math.round(n * 100) / 100);
 	const sheets = filled.map(
 		({ title, sums }): Table => ({
 			name: title.split(" ")[0],
@@ -266,18 +261,18 @@ export function report(table: Table, roles: Roles): Report {
 			size: sums.length,
 			row: (i) => [
 				sums[i].name,
-				amountCell(Math.round(sums[i].value * 100) / 100),
+				exact(sums[i].value),
 				cell(sums[i].orders),
 				cell(sums[i].units),
 			],
 		}),
 	);
 	const facts: Cell[][] = [
-		["Sales", amountCell(Math.round(total * 100) / 100)],
+		["Sales", exact(total)],
 		["Orders", cell(count)],
-		["Average order", amountCell(Math.round((total / count) * 100) / 100)],
+		["Average order", exact(total / count)],
 		["Cancelled or returned orders", cell(lost)],
-		["Value of those", amountCell(Math.round(lostValue * 100) / 100)],
+		["Value of those", exact(lostValue)],
 		["Rows without an amount", cell(unread)],
 	];
 	return {

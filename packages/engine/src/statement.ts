@@ -148,7 +148,7 @@ interface Raw {
 }
 
 /** Turns the text of a statement into entries, whichever bank it came from. */
-export function readEntries(pages: Piece[][]): Raw[] {
+function readEntries(pages: Piece[][]): Raw[] {
 	const entries: Raw[] = [];
 	let columns: Column[] | null = null;
 	for (const page of pages) {
@@ -249,7 +249,7 @@ export function readEntries(pages: Piece[][]): Raw[] {
 const cents = (n: number) => Math.round(n * 100);
 
 /** Works out money in and out, and uses the running balance to prove every row. */
-export function settle(raw: Raw[]): Entry[] {
+function settle(raw: Raw[]): Entry[] {
 	const signed = raw.map(({ debit, credit, amount }) =>
 		amount
 			? amount.side === "dr"
